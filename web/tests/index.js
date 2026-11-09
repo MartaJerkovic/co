@@ -30,3 +30,4 @@ import './previews.test.mjs';
 import './clicks.test.mjs';
 import './asks.test.mjs';
 import './pr-notes.test.mjs';
+import './guard.test.mjs';
