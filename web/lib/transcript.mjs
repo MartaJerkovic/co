@@ -95,7 +95,7 @@ function tag(text, name) {
 export function classifyUserText(raw) {
   const text = raw.replace(SYSTEM_REMINDER_RE, '').trim();
   if (!text) return null;
-  if (/^<(local-command-caveat|local-command-stdout|local-command-stderr|bash-stdout|bash-stderr)>/.test(text)) return null;
+  if (/^<(local-command-caveat|local-command-stdout|local-command-stderr|bash-stdout|bash-stderr|cross-session-message)[\s>]/.test(text)) return null;
   // Slash commands and skills: `<command-name>` / `<command-message>` / `<command-args>` in either order.
   if (/^<command-(name|message)>/.test(text)) {
     const name = tag(text, 'command-name') ?? (tag(text, 'command-message') ? `/${tag(text, 'command-message')}` : '');

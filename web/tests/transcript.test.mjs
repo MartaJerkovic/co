@@ -87,6 +87,7 @@ test('classifyUserText handles commands, task notifications, local-command noise
   assert.equal(classifyUserText('<bash-stdout>clean</bash-stdout><bash-stderr></bash-stderr>'), null);
   assert.deepEqual(classifyUserText('<task-notification>\n<task-id>x</task-id>\n<summary>Agent "Build" finished</summary>\n</task-notification>'), { kind: 'system', text: 'Agent "Build" finished' });
   assert.equal(classifyUserText('<local-command-caveat>Caveat: ...</local-command-caveat>'), null);
+  assert.equal(classifyUserText('<cross-session-message from="uds:/tmp/x.sock" from-name="peer">status</cross-session-message>'), null);
   assert.equal(classifyUserText('<local-command-stdout>ok</local-command-stdout>'), null);
   assert.equal(classifyUserText('<system-reminder>ignore me</system-reminder>'), null);
   assert.deepEqual(classifyUserText('<system-reminder>ctx</system-reminder>\nReal question?'), { kind: 'user', text: 'Real question?' });
@@ -184,6 +185,8 @@ test('parseTranscript shows queued prompts: absorbed mid-turn in place, still wa
     q('dequeue'),
     q('enqueue', 'second'),
     q('enqueue', '<agent-message from="x">hand-back</agent-message>'),
+    q('enqueue', '<cross-session-message from="uds:/tmp/x.sock" hop-chain="a">status</cross-session-message>'),
+    q('remove', '<cross-session-message from="uds:/tmp/x.sock">status</cross-session-message>'),
     q('enqueue', 'third'),
     q('dequeue'),
     user('second'),
