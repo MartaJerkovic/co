@@ -6,6 +6,7 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { keepOpenOnToast } from "@/components/ui/sonner"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -47,6 +48,7 @@ function SheetOverlay({
 
 function SheetContent({
   className,
+  onInteractOutside,
   children,
   side = "right",
   showCloseButton = true,
@@ -66,6 +68,7 @@ function SheetContent({
           className
         )}
         {...props}
+        onInteractOutside={keepOpenOnToast(onInteractOutside)}
       >
         {children}
         {showCloseButton && (

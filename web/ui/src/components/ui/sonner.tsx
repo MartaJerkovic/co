@@ -9,6 +9,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={resolved}
       className="toaster group"
+      closeButton
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />
@@ -32,11 +33,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          "--toast-close-button-start": "unset",
+          "--toast-close-button-end": "0",
+          "--toast-close-button-transform": "translate(35%, -35%)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast pointer-events-auto",
         },
       }}
       {...props}
@@ -44,4 +48,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
   )
 }
 
-export { Toaster }
+/** A modal's onInteractOutside that keeps it open when the click is on a toast (its close, Retry or Undo). */
+function keepOpenOnToast<E extends Event>(handler?: (event: E) => void) {
+  return (event: E) => {
+    if (event.target instanceof Element && event.target.closest("[data-sonner-toaster]")) event.preventDefault()
+    else handler?.(event)
+  }
+}
+
+export { Toaster, keepOpenOnToast }

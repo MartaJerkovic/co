@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { keepOpenOnToast } from "@/components/ui/sonner"
 
 function Dialog({
   ...props
@@ -47,6 +48,7 @@ function DialogOverlay({
 
 function DialogContent({
   className,
+  onInteractOutside,
   children,
   showCloseButton = true,
   ...props
@@ -63,6 +65,7 @@ function DialogContent({
           className
         )}
         {...props}
+        onInteractOutside={keepOpenOnToast(onInteractOutside)}
       >
         {children}
         {showCloseButton && (

@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Drawer as DrawerPrimitive } from "vaul"
+import { keepOpenOnToast } from "@/components/ui/sonner"
 
 function Drawer({
   ...props
@@ -46,6 +47,7 @@ function DrawerOverlay({
 
 function DrawerContent({
   className,
+  onInteractOutside,
   children,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
@@ -73,6 +75,7 @@ function DrawerContent({
           className
         )}
         {...props}
+        onInteractOutside={keepOpenOnToast(onInteractOutside)}
       >
         <div className="mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
         {children}
