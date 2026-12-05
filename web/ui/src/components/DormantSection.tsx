@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronRightIcon, Loader2Icon, MoonIcon, PlayIcon } from 'lucide-react'
+import { ChevronRightIcon, EyeIcon, Loader2Icon, MoonIcon, PlayIcon } from 'lucide-react'
 
 import type { DormantView } from '@/api/types'
 import { HostBadge } from '@/components/HostBadge'
+import { PeekDialog, type PeekTarget } from '@/components/PeekDialog'
 import { Button } from '@/components/ui/button'
 import { useDormant } from '@/hooks/useDormant'
 import { dormantMeta, dormantTitles, searchDormant } from '@/lib/dormant'
@@ -86,6 +87,7 @@ export function DormantSection({
 }) {
   const { hosts, busy, resume, resumeAll, forget } = useDormant()
   const [open, setOpen] = useState(false)
+  const [peek, setPeek] = useState<PeekTarget | null>(null)
   const shown = (host ? hosts.filter((h) => h.host === host) : hosts)
     .map((h) => searchDormant(h, query))
     .map((h) => (belongs ? { ...h, views: h.views.filter((v) => belongs(h.host, v)) } : h))
@@ -138,11 +140,21 @@ export function DormantSection({
                   busy={busy.has(`${h.host}/${v.target}`) || busy.has(`${h.host}/*`)}
                   onResume={() => void resume(h.host, v.target)}
                   onForget={() => void forget(h.host, v.target)}
+                  onPeek={() => setPeek({ host: h.host, view: v, closed: false })}
                 />
               ))}
             </div>
           ))
         : null}
+      <PeekDialog
+        target={peek}
+        desktop={desktop}
+        onClose={() => setPeek(null)}
+        onResume={(t) => {
+          setPeek(null)
+          void resume(t.host, t.view.target)
+        }}
+      />
     </section>
   )
 }
@@ -154,6 +166,7 @@ function DormantRow({
   busy,
   onResume,
   onForget,
+  onPeek,
 }: {
   view: DormantView
   now: number
@@ -161,6 +174,7 @@ function DormantRow({
   busy: boolean
   onResume: () => void
   onForget: () => void
+  onPeek: () => void
 }) {
   const titles = dormantTitles(v)
   return (
@@ -173,6 +187,10 @@ function DormantRow({
         <p className="mt-0.5 truncate text-[0.6875rem] text-dimmer tabular-nums">{dormantMeta(v, now)}</p>
       </div>
       <div className="mt-1.5 flex items-center justify-end gap-1">
+        <Button type="button" variant="ghost" size={size} onClick={onPeek} className="mr-auto text-muted-foreground" title="Read its conversation without resuming it">
+          <EyeIcon />
+          Peek
+        </Button>
         <ArmButton confirm="Forget?" onConfirm={onForget} busy={false} size={size} className="text-dimmer" title="Drop it without resuming">
           Forget
         </ArmButton>
