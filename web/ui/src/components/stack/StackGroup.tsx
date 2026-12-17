@@ -36,12 +36,12 @@ export function StackGroup({
   const open = expanded || forceOpen
   const rest = sessions.slice(1)
   return (
-    <div role="group" aria-label={`Session stack ${label}`} className="flex flex-col gap-1 rounded-2xl border border-primary/25 bg-primary/[0.03] p-1">
+    <div role="group" aria-label={`Session stack ${label}`} className="flex flex-col gap-1 rounded-xl bg-foreground/[0.03] p-1">
       <button
         type="button"
         title={`Session stack: ${label} — open its StackBrief`}
         onClick={() => openStackSheet(home, id)}
-        className="ml-1 mt-0.5 flex max-w-[calc(100%-0.5rem)] min-w-0 items-center gap-1.5 self-start rounded-md px-1.5 py-0.5 text-left text-[0.6875rem] font-medium text-primary outline-none transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="ml-1 mt-0.5 flex max-w-[calc(100%-0.5rem)] min-w-0 items-center gap-1.5 self-start rounded-md px-1.5 py-0.5 text-left text-[0.6875rem] font-medium text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <LayersIcon className="size-3 shrink-0" />
         <span className="min-w-0 truncate">{label}</span>
@@ -54,7 +54,7 @@ export function StackGroup({
         aria-expanded={open}
         disabled={forceOpen}
         onClick={() => setExpanded(!expanded)}
-        className="mx-1 mb-0.5 flex items-center gap-1.5 self-start rounded-md px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground outline-none transition-colors hover:bg-primary/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-60"
+        className="mx-1 mb-0.5 flex items-center gap-1.5 self-start rounded-md px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-60"
       >
         {open ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />}
         {open ? 'Show less' : `${rest.length} more`}

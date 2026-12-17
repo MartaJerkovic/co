@@ -253,7 +253,7 @@ export function Composer({
 
   return (
     <div
-      className="shrink-0 border-t bg-background/95 pb-safe px-safe backdrop-blur-md"
+      className={cn('shrink-0 bg-background/95 pb-safe px-safe backdrop-blur-md', !desktop && 'border-t')}
       onTouchStart={desktop ? undefined : onTouchStart}
       onTouchEnd={desktop ? undefined : (e) => onTouchEnd(e, false)}
     >
@@ -278,7 +278,7 @@ export function Composer({
         </button>
       )}
       <form
-        className={cn(desktop ? 'w-full px-4 pt-2 pb-2' : 'mx-auto w-full max-w-3xl px-3 pb-2', locked && 'opacity-60')}
+        className={cn(desktop ? 'mx-auto w-full max-w-3xl px-6 pt-1 pb-4' : 'mx-auto w-full max-w-3xl px-3 pb-2', locked && 'opacity-60')}
         onSubmit={(e) => {
           e.preventDefault()
           submit()
@@ -334,7 +334,14 @@ export function Composer({
         </div>
         )}
 
-        <div className="relative flex items-end gap-2">
+        <div
+          className={cn(
+            'relative flex gap-2',
+            desktop
+              ? cn('flex-wrap items-center gap-1 rounded-3xl border bg-secondary/70 px-2.5 pt-1.5 pb-2 transition-colors focus-within:border-foreground/25', tooLong && 'border-destructive')
+              : 'items-end',
+          )}
+        >
           {completing ? (
             <CompletionPopup
               id={popupId}
@@ -366,9 +373,10 @@ export function Composer({
               variant="ghost"
               size="icon"
               {...attachProps}
-              className="size-11 shrink-0 rounded-full text-muted-foreground [&_svg:not([class*=size-])]:size-5"
+              className="size-9 shrink-0 rounded-full text-muted-foreground [&_svg:not([class*=size-])]:size-[18px]"
             />
           ) : null}
+          {desktop ? <span aria-hidden className="flex-1" /> : null}
           <textarea
             ref={ta}
             rows={1}
@@ -432,10 +440,11 @@ export function Composer({
             autoComplete="off"
             spellCheck={false}
             className={cn(
-              'min-h-11 min-w-0 flex-1 resize-none rounded-[22px] border border-input bg-card px-4 py-[0.6875rem] text-base leading-[1.3125rem]',
-              'transition-colors outline-none placeholder:text-dimmer focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40',
-              'disabled:cursor-not-allowed',
-              tooLong && 'border-destructive',
+              'min-h-11 min-w-0 resize-none py-[0.6875rem] text-base leading-[1.3125rem]',
+              'transition-colors outline-none placeholder:text-dimmer disabled:cursor-not-allowed',
+              desktop
+                ? 'order-first basis-full bg-transparent px-2.5'
+                : cn('flex-1 rounded-[22px] border border-input bg-card px-4 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40', tooLong && 'border-destructive'),
             )}
           />
           {desktop && voiceEnabled ? (
@@ -445,7 +454,7 @@ export function Composer({
               size="icon"
               {...micProps}
               className={cn(
-                'size-11 shrink-0 rounded-full [&_svg:not([class*=size-])]:size-5',
+                'size-9 shrink-0 rounded-full [&_svg:not([class*=size-])]:size-[18px]',
                 !recording && 'text-muted-foreground',
                 recording && 'animate-pulse',
               )}
@@ -461,7 +470,7 @@ export function Composer({
               title="Stop"
               disabled={locked}
               onClick={() => (onStop ? onStop() : onKey('Escape'))}
-              className="size-11 rounded-full"
+              className={cn('rounded-full', desktop ? 'size-9' : 'size-11')}
             >
               <SquareIcon className="size-4 fill-current" />
             </Button>
@@ -471,7 +480,7 @@ export function Composer({
               size="icon"
               aria-label="Send"
               disabled={locked || empty || tooLong}
-              className="size-11 rounded-full [&_svg:not([class*='size-'])]:size-5"
+              className={cn('rounded-full', desktop ? "size-9 [&_svg:not([class*='size-'])]:size-4" : "size-11 [&_svg:not([class*='size-'])]:size-5")}
             >
               <SendHorizontalIcon />
             </Button>

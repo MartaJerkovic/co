@@ -42,6 +42,8 @@ export interface SessionRowProps {
   inStack?: boolean
   /** Your turn (asking you, or finished and not opened): yellow like waiting, and a red badge on the corner. */
   turn?: boolean
+  /** Desktop sidebar: a flat one-line row (title, age, a dot only when it is not idle); chips get a second line. */
+  compact?: boolean
 }
 
 /**
@@ -49,7 +51,7 @@ export interface SessionRowProps {
  * stack chip (opens the Stack sheet), job chip (started by a scheduled job), cwd, backend, context, age. The title is editable in place: the pencil on hover
  * (desktop), ⌘E / F2 on the cursor row, or a long press (touch). Clicking the row opens it.
  */
-export function SessionRow({ session: s, now, selected, cursor, inStack, turn }: SessionRowProps) {
+export function SessionRow({ session: s, now, selected, cursor, inStack, turn, compact }: SessionRowProps) {
   const meta = statusMeta(s.status)
   const { title } = useSessionTitle(s)
   const prompt = sessionSubtitle(s)
@@ -60,6 +62,57 @@ export function SessionRow({ session: s, now, selected, cursor, inStack, turn }:
   // A finished reply you haven't opened looks the same as a question: both are your turn.
   const waiting = meta.key === 'waiting' || !!turn
   const longPress = useLongPress(() => openTitleEditor('row', sessionKey(s)))
+
+  const chips = (
+    <>
+      {inStack ? null : <StackChip session={s} />}
+      <BackgroundChip session={s} />
+      <JobChip session={s} />
+      <EmbedChip session={s} />
+      <GhIdentityChip session={s} />
+      <PrChip session={s} />
+      <TaskChip session={s} />
+      {harness !== 'claude' ? (
+        <span className={cn(chip, compact ? 'text-muted-foreground' : 'border-primary/40 text-primary')} title={s.model ?? undefined}>
+          {harnessLabel(harness)}
+        </span>
+      ) : null}
+    </>
+  )
+
+  if (compact) {
+    return (
+      <Link
+        href={sessionHref(s)}
+        {...longPress}
+        aria-current={selected ? 'page' : undefined}
+        data-session-key={selected || cursor ? `${s.host}/${s.session_id}` : undefined}
+        title={subtitle || undefined}
+        className={cn(
+          'group/row relative block rounded-lg px-2.5 py-2 transition-colors outline-none',
+          'hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50',
+          selected && 'bg-foreground/9 hover:bg-foreground/9',
+          cursor && 'ring-2 ring-foreground/20',
+        )}
+      >
+        <div className="flex min-h-5 min-w-0 items-center gap-2">
+          <EditableTitle session={s} scope="row" className={cn('text-[0.9375rem]', waiting ? 'font-semibold text-foreground' : selected ? 'font-medium text-foreground' : 'text-foreground/85')} />
+          {multiHost ? <HostBadge host={s.host} /> : null}
+          <span className="relative flex shrink-0 items-center">
+            <span className="flex items-center gap-2 text-xs text-dimmer tabular-nums transition-opacity group-hover/row:opacity-0 group-has-[[data-close]:focus-visible]/row:opacity-0">
+              {(s.context?.pct ?? 0) >= LOW_CONTEXT_PCT ? <ContextMeter context={s.context} /> : null}
+              {relTime(s.updated_at, now)}
+              {waiting || meta.key !== 'idle' ? <StatusDot status={waiting ? 'waiting' : s.status} title={turn ? 'Your turn' : statusLabel(s)} className="size-2" /> : null}
+            </span>
+            <span className="absolute inset-y-0 right-0 flex items-center">
+              <CloseButton session={s} />
+            </span>
+          </span>
+        </div>
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-[0.6875rem] text-dimmer empty:hidden">{chips}</div>
+      </Link>
+    )
+  }
 
   return (
     <Link
@@ -84,18 +137,7 @@ export function SessionRow({ session: s, now, selected, cursor, inStack, turn }:
       </div>
       {subtitle ? <p className="mt-1 line-clamp-2 text-[0.8125rem] break-words text-muted-foreground">{subtitle}</p> : null}
       <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[0.6875rem] text-dimmer">
-        {inStack ? null : <StackChip session={s} />}
-        <BackgroundChip session={s} />
-        <JobChip session={s} />
-        <EmbedChip session={s} />
-        <GhIdentityChip session={s} />
-        <PrChip session={s} />
-        <TaskChip session={s} />
-        {harness !== 'claude' ? (
-          <span className={cn(chip, 'border-primary/40 text-primary')} title={s.model ?? undefined}>
-            {harnessLabel(harness)}
-          </span>
-        ) : null}
+        {chips}
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {(s.context?.pct ?? 0) >= LOW_CONTEXT_PCT ? <ContextMeter context={s.context} /> : null}
           <span className="tabular-nums">{relTime(s.updated_at, now)}</span>
@@ -132,6 +174,7 @@ function CloseButton({ session: s }: { session: Session }) {
   return (
     <button
       type="button"
+      data-close
       onClick={onClick}
       aria-label={armed ? 'Click again to close the session' : 'Close session'}
       className={cn(

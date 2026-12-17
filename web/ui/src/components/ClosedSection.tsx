@@ -50,7 +50,7 @@ export function ClosedSection({
         type="button"
         aria-expanded={expanded}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-8 items-center gap-1.5 rounded-md px-1 text-left text-xs font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex min-h-8 items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium text-dimmer outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <ChevronRightIcon className={cn('size-3.5 transition-transform', expanded && 'rotate-90')} />
         <HistoryIcon className="size-3.5" />

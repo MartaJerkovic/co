@@ -114,19 +114,19 @@ export function OutboxBubbles({ items, desktop = false, onUndo, onRetry, onEdit,
   )
   if (!shown.length) return live
   return (
-    <div className={cn('flex flex-col', strip ? 'gap-1' : 'gap-2.5 pt-2.5')}>
+    <div className={cn('flex flex-col', strip ? 'gap-1' : 'gap-3 pt-8')}>
       {live}
       {shown.map((it) => (
         <div key={it.id} className="flex w-full flex-col items-end" data-outbox={it.state}>
           {strip ? null : (
             <div
               className={cn(
-                'w-fit max-w-[85%] rounded-2xl border px-3.5 py-2 whitespace-pre-wrap text-accent-foreground transition-opacity [overflow-wrap:anywhere]',
+                'w-fit max-w-[80%] rounded-3xl border px-4 py-2.5 whitespace-pre-wrap text-secondary-foreground transition-opacity [overflow-wrap:anywhere]',
                 it.state === 'failed'
-                  ? 'border-destructive/50 bg-accent/60'
+                  ? 'border-destructive/50 bg-secondary/60'
                   : it.state === 'sent'
-                    ? 'border-primary/25 bg-accent'
-                    : 'border-dashed border-primary/40 bg-accent/60 opacity-80',
+                    ? 'border-transparent bg-secondary'
+                    : 'border-dashed border-foreground/20 bg-secondary/60 opacity-80',
               )}
             >
               {it.text}

@@ -9,7 +9,7 @@ export function CopyIdChip({ sessionId }: { sessionId: string }) {
       type="button"
       onClick={() => void copyWithToast(sessionId)}
       title={`Copy session id ${sessionId}`}
-      className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 font-mono text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      className="inline-flex h-5 shrink-0 items-center gap-1 rounded-md px-1 font-mono text-[0.6875rem] text-dimmer transition-colors hover:bg-foreground/8 hover:text-foreground"
     >
       <CopyIcon className="size-3" />
       {sessionId.split('-')[0]}

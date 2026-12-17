@@ -607,7 +607,7 @@ export function SessionScreen({
     <>
       <header
         data-tauri-drag-region={pane ? 'deep' : undefined}
-        className="z-20 shrink-0 border-b bg-background/90 pt-safe px-safe backdrop-blur-md backdrop-saturate-150"
+        className={cn('z-20 shrink-0 bg-background/90 pt-safe px-safe backdrop-blur-md backdrop-saturate-150', !pane && 'border-b')}
       >
         <div
           className={
@@ -622,13 +622,13 @@ export function SessionScreen({
             </Button>
           )}
           <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 text-[0.9375rem] leading-tight font-bold">
-              {session ? <EditableTitle session={session} scope="header" tapToEdit className="text-[0.9375rem] font-bold" /> : <span className="truncate">{name}</span>}
+            <div className="flex min-w-0 text-[0.9375rem] leading-tight font-semibold">
+              {session ? <EditableTitle session={session} scope="header" tapToEdit className="text-[0.9375rem] font-semibold" /> : <span className="truncate">{name}</span>}
             </div>
-            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap">
+            <div className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
               <StatusDot status={status} className="size-2" />
               <span className={cn('shrink-0', STATUS_TEXT[meta.key])}>{gone ? 'gone' : meta.label}</span>
-              <HostBadge host={host} className="h-4 px-1 text-[0.625rem]" />
+              {settings.hosts.length > 1 ? <HostBadge host={host} className="h-4 px-1 text-[0.625rem]" /> : null}
               {session?.session_id ? <PrChip session={{ host, session_id: session.session_id }} className="h-4" /> : null}
               {session?.session_id ? <TaskChip session={{ host, session_id: session.session_id }} className="h-4" /> : null}
               {session?.session_id ? <CopyIdChip sessionId={session.session_id} /> : null}
@@ -643,7 +643,7 @@ export function SessionScreen({
               {(session?.harness || 'claude') === 'claude' && !lockedReason && !gone && !outbox.some((it) => it.state !== 'sent' && it.text.trim() === '/compact') ? (
                 <CompactHint inline context={session?.context} onCompact={() => send('/compact')} />
               ) : null}
-              {pane && session?.cwd ? (
+              {pane && !inspector && session?.cwd ? (
                 <span className="min-w-0 shrink truncate font-mono text-[0.6875rem] text-dimmer" title={session.cwd}>
                   · {shortCwd(session.cwd, 60)}
                 </span>
@@ -800,7 +800,7 @@ export function SessionScreen({
               onValueChange={(v) => v && setMode(v as DetailMode)}
               spacing={0}
               aria-label="View mode"
-              className="mb-1 shrink-0 self-end rounded-xl bg-muted p-0.5"
+              className="shrink-0 rounded-full bg-foreground/5 p-0.5"
             >
               <ToggleGroupItem value="chat" aria-label="Chat view" title={withHint('Chat', 'mode')} className={modeItem}>
                 <MessageSquareTextIcon />
@@ -841,7 +841,7 @@ export function SessionScreen({
           {column}
         </section>
         {inspector && !detailsOverlay ? (
-          <aside aria-label="Session details" className="w-80 shrink-0 border-l bg-card/30 xl:w-96">
+          <aside aria-label="Session details" className="w-80 shrink-0 border-l border-border/60 bg-background xl:w-96">
             <DetailsPanel {...menuProps} open variant="panel" />
           </aside>
         ) : null}
@@ -878,4 +878,4 @@ const WORKING_POLL_MS = 1000
 const KEY_ECHO_MS = 80
 
 const modeItem =
-  'size-10 rounded-[10px] text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm dark:data-[state=on]:bg-accent [&_svg:not([class*=size-])]:size-[18px]'
+  'size-8 rounded-full! text-dimmer data-[state=on]:bg-foreground/9 data-[state=on]:text-foreground [&_svg:not([class*=size-])]:size-4'

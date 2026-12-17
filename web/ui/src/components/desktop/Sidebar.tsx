@@ -30,8 +30,8 @@ import { closedPlace } from '@/lib/spaces'
 import { cn } from '@/lib/utils'
 
 const chip = cn(
-  'h-7 shrink-0 gap-1 rounded-full border border-border bg-card px-2.5 text-xs text-muted-foreground',
-  'data-[state=on]:border-primary/50 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground',
+  'h-7 shrink-0 gap-1 rounded-full bg-transparent px-3 text-xs text-muted-foreground hover:bg-foreground/5',
+  'data-[state=on]:bg-foreground/9 data-[state=on]:text-foreground',
 )
 
 export interface SidebarProps {
@@ -88,7 +88,7 @@ export function Sidebar({ list, sidebarView, space = null, now, cursorKey, selec
 
   return (
     <div className="flex h-full min-w-0 flex-col">
-      <div data-tauri-drag-region className="shrink-0 space-y-2 border-b px-3 pt-3 pb-2.5">
+      <div data-tauri-drag-region className="shrink-0 space-y-2.5 px-3 pt-3 pb-1.5">
         {/* The desktop app's traffic lights sit over this row (see index.css → Desktop app). */}
         <div data-tauri-drag-region="deep" className="titlebar-lead flex min-h-8 items-center gap-2 [--titlebar-offset:calc(3rem+0.75rem)]">
           <h1 className="text-lg font-bold tracking-tight">{APP_NAME}</h1>
@@ -119,7 +119,7 @@ export function Sidebar({ list, sidebarView, space = null, now, cursorKey, selec
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onSearchKeyDown}
-            className="h-9 rounded-lg bg-card pr-9 pl-8 [&::-webkit-search-cancel-button]:hidden"
+            className="h-9 rounded-lg border-transparent bg-foreground/5 pr-9 pl-8 dark:bg-foreground/5 [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
@@ -190,11 +190,11 @@ export function Sidebar({ list, sidebarView, space = null, now, cursorKey, selec
         ) : turnOnly && shown.length === 0 && !query ? (
           <div className="px-4 py-10 text-center text-sm text-dimmer">Nothing is waiting for you.</div>
         ) : shown.length > 0 ? (
-          <nav aria-label="Sessions" className="flex flex-col gap-1.5">
+          <nav aria-label="Sessions" className="flex flex-col gap-0.5">
             {stackRuns(fresh).map((e) => {
               const row = (s: Session, inStack?: boolean) => {
                 const key = sessionKey(s)
-                return <SessionRow key={key} session={s} now={now} selected={key === selectedKey} cursor={key === cursorKey && key !== selectedKey} inStack={inStack} turn={isTurn(s)} />
+                return <SessionRow compact key={key} session={s} now={now} selected={key === selectedKey} cursor={key === cursorKey && key !== selectedKey} inStack={inStack} turn={isTurn(s)} />
               }
               return e.kind === 'stack' ? (
                 <StackGroup
@@ -213,7 +213,7 @@ export function Sidebar({ list, sidebarView, space = null, now, cursorKey, selec
               sessions={stale}
               open={staleOpen || stale.some((x) => sessionKey(x) === cursorKey)}
               onToggle={toggleIdle}
-              renderRow={(x) => <SessionRow key={sessionKey(x)} session={x} now={now} selected={sessionKey(x) === selectedKey} cursor={sessionKey(x) === cursorKey && sessionKey(x) !== selectedKey} turn={isTurn(x)} />}
+              renderRow={(x) => <SessionRow compact key={sessionKey(x)} session={x} now={now} selected={sessionKey(x) === selectedKey} cursor={sessionKey(x) === cursorKey && sessionKey(x) !== selectedKey} turn={isTurn(x)} />}
             />
           </nav>
         ) : unreachable.length === 0 && !dormantHere ? (
@@ -221,8 +221,8 @@ export function Sidebar({ list, sidebarView, space = null, now, cursorKey, selec
             {space === 'bots' ? 'No bot is running right now.' : space ? space.empty : allSessions(fleet).length > 0 ? 'Nothing matches.' : 'No Claude sessions running.'}
           </div>
         ) : null}
-        {fleet ? <DormantSection now={now} host={host} query={query} belongs={belongsHere} desktop className="mt-4" /> : null}
-        {fleet ? <ClosedSection now={now} host={host} query={query} belongs={belongsHere} desktop className="mt-3" /> : null}
+        {fleet ? <DormantSection now={now} host={host} query={query} belongs={belongsHere} desktop className="mt-2" /> : null}
+        {fleet ? <ClosedSection now={now} host={host} query={query} belongs={belongsHere} desktop className="mt-1" /> : null}
       </div>
 
     </div>
@@ -254,7 +254,7 @@ export function SidebarRail({
   onPalette: () => void
 }) {
   return (
-    <nav aria-label="App" data-sidebar-rail data-tauri-drag-region className="titlebar-rail flex h-full w-12 shrink-0 flex-col items-center gap-1 border-r py-3">
+    <nav aria-label="App" data-sidebar-rail data-tauri-drag-region className="titlebar-rail flex h-full w-12 shrink-0 flex-col items-center gap-1 bg-card py-3">
       <Button
         variant="ghost"
         size="icon"
@@ -262,7 +262,7 @@ export function SidebarRail({
         aria-current={sessionsActive ? 'page' : undefined}
         title={withHint('Sessions', 'sidebar')}
         onClick={onSessions}
-        className={cn('relative text-dimmer hover:text-foreground', sessionsActive && 'bg-accent text-foreground')}
+        className={cn('relative text-dimmer hover:text-foreground', sessionsActive && 'bg-foreground/9 text-foreground')}
       >
         <MessagesSquareIcon />
         {waiting > 0 ? (
@@ -271,7 +271,7 @@ export function SidebarRail({
           </span>
         ) : null}
       </Button>
-      <Button size="icon" aria-label="New session" title={withHint('New session', 'new')} onClick={onNew} className="rounded-full">
+      <Button variant="ghost" size="icon" aria-label="New session" title={withHint('New session', 'new')} onClick={onNew} className="bg-foreground/9 text-foreground hover:bg-foreground/15">
         <PlusIcon />
       </Button>
       <ModuleButtons group="sessions" badges={spaceTurn} current={spaceActive} />
@@ -309,17 +309,17 @@ export function NotesLink({ className, size = 'icon' }: { className?: string; si
 function IdleGroup({ label, sessions, open, onToggle, renderRow }: { label: string; sessions: Session[]; open: boolean; onToggle: () => void; renderRow: (s: Session) => ReactNode }) {
   if (!sessions.length) return null
   return (
-    <div className="mt-1">
+    <div className="mt-3">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs font-medium text-dimmer hover:text-foreground"
+        className="flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium text-dimmer hover:text-foreground"
       >
         <ChevronRightIcon className={cn('size-3.5 transition-transform', open && 'rotate-90')} />
         {label} · {sessions.length}
       </button>
-      {open ? <div className="mt-1.5 flex flex-col gap-1.5">{sessions.map(renderRow)}</div> : null}
+      {open ? <div className="mt-0.5 flex flex-col gap-0.5">{sessions.map(renderRow)}</div> : null}
     </div>
   )
 }

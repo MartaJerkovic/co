@@ -72,13 +72,13 @@ function UserText({ text }: { text: string }) {
           )
         const lines = part.text.split('\n').length
         return (
-          <details key={i} open={lines <= PASTE_OPEN_LINES} className="group rounded-lg border border-primary/20 bg-background/40 text-[0.9em]">
+          <details key={i} open={lines <= PASTE_OPEN_LINES} className="group rounded-xl bg-background/50 text-[0.9em]">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 px-2 py-1 text-[0.8em] text-muted-foreground select-none [&::-webkit-details-marker]:hidden">
               <ChevronRightIcon className="size-3 transition-transform group-open:rotate-90" />
               <ClipboardIcon className="size-3" />
               Pasted · {lines} {lines === 1 ? 'line' : 'lines'}
             </summary>
-            <div className="max-h-80 overflow-y-auto border-t border-primary/15 px-2 py-1.5">
+            <div className="max-h-80 overflow-y-auto border-t px-2 py-1.5">
               <Linkified text={part.text} />
             </div>
           </details>
@@ -93,13 +93,13 @@ function BotInstructions({ text, caption }: { text: string; caption: string }) {
   const lines = text.split('\n').length
   return (
     <div className="flex w-full flex-col items-end">
-      <details className="group w-fit max-w-[85%] rounded-2xl border border-primary/25 bg-accent text-accent-foreground">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 px-3.5 py-2 text-xs text-muted-foreground select-none [&::-webkit-details-marker]:hidden">
+      <details className="group w-fit max-w-[80%] rounded-3xl bg-secondary text-secondary-foreground">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 px-4 py-2.5 text-xs text-muted-foreground select-none [&::-webkit-details-marker]:hidden">
           <ChevronRightIcon className="size-3 transition-transform group-open:rotate-90" />
           <BotIcon className="size-3.5" />
           Bot instructions · {lines} {lines === 1 ? 'line' : 'lines'}
         </summary>
-        <div className="max-h-96 overflow-y-auto border-t border-primary/15 px-3.5 py-2 whitespace-pre-wrap [overflow-wrap:anywhere]">
+        <div className="max-h-96 overflow-y-auto border-t px-4 py-2.5 whitespace-pre-wrap [overflow-wrap:anywhere]">
           <UserText text={text} />
         </div>
       </details>
@@ -171,8 +171,8 @@ const Bubble = memo(function Bubble({ m, caption, actions }: { m: Message; capti
     // A command with arguments is a prompt in disguise: a user bubble headed by the command.
     const shell = m.name === '!'
     return (
-      <div className="flex w-full flex-col items-end">
-        <div className="flex w-fit max-w-[85%] flex-col gap-1.5 rounded-2xl border border-primary/25 bg-accent px-3.5 py-2 whitespace-pre-wrap text-accent-foreground [overflow-wrap:anywhere]">
+      <div className="flex w-full flex-col items-end pt-5 pb-2 first:pt-0">
+        <div className="flex w-fit max-w-[80%] flex-col gap-1.5 rounded-3xl bg-secondary px-4 py-2.5 whitespace-pre-wrap text-secondary-foreground [overflow-wrap:anywhere]">
           <div>
             <CommandChip name={m.name} shell={shell} />
           </div>
@@ -199,11 +199,11 @@ const Bubble = memo(function Bubble({ m, caption, actions }: { m: Message; capti
     // Queued: typed while Claude works; Claude Code hands it over between steps or at the turn's end.
     const queued = m.queued === true
     return (
-      <div className="flex w-full flex-col items-end" data-queued={queued || undefined}>
+      <div className="flex w-full flex-col items-end pt-5 pb-2 first:pt-0" data-queued={queued || undefined}>
         <div
           className={cn(
-            'w-fit max-w-[85%] rounded-2xl border px-3.5 py-2 whitespace-pre-wrap text-accent-foreground [overflow-wrap:anywhere]',
-            queued ? 'border-dashed border-primary/40 bg-accent/60 opacity-80' : 'border-primary/25 bg-accent',
+            'w-fit max-w-[80%] rounded-3xl px-4 py-2.5 whitespace-pre-wrap text-secondary-foreground [overflow-wrap:anywhere]',
+            queued ? 'border border-dashed border-foreground/20 bg-secondary/60 opacity-80' : 'bg-secondary',
           )}
         >
           <UserText text={text} />
@@ -230,7 +230,7 @@ const Bubble = memo(function Bubble({ m, caption, actions }: { m: Message; capti
   if (m.final === false) {
     return (
       <div className="flex w-full flex-col items-start">
-        <Markdown text={text} className="border-l-2 border-border pl-2.5 text-[0.86em] leading-normal text-muted-foreground" />
+        <Markdown text={text} className="border-l-2 border-border pl-3 text-[0.9em] leading-relaxed text-muted-foreground" />
         {agentCap}
       </div>
     )
@@ -238,7 +238,7 @@ const Bubble = memo(function Bubble({ m, caption, actions }: { m: Message; capti
   return (
     <div className="flex w-full flex-col items-start">
       <div className="w-full px-1 py-1">
-        <Markdown text={text} className="space-y-3 leading-relaxed" />
+        <Markdown text={text} className="space-y-4 leading-[1.7]" />
       </div>
       {agentCap}
     </div>
@@ -360,7 +360,7 @@ export function ChatView(p: ChatViewProps) {
     )
   } else {
     body = (
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         {list.map((m, i) =>
           p.bot && i === 0 && msgKind(m) === 'user' && typeof m.text === 'string' ? (
             <BotInstructions key={i} text={m.text} caption={sameGroup(m, list[i + 1]) ? '' : clockTime(m.ts, now)} />
@@ -382,7 +382,7 @@ export function ChatView(p: ChatViewProps) {
         className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain px-safe outline-none [overflow-anchor:none]"
         style={{ fontSize: CHAT_FONT_REM, lineHeight: 1.5 }}
       >
-        <div ref={content} className={p.wide ? 'mx-auto w-full max-w-3xl px-6 pt-3 pb-4' : 'mx-auto w-full max-w-3xl px-2 pt-3 pb-4'}>
+        <div ref={content} className={p.wide ? 'mx-auto w-full max-w-3xl px-6 pt-5 pb-8' : 'mx-auto w-full max-w-3xl px-2 pt-3 pb-4'}>
           {p.canLoadOlder || p.loadingOlder ? (
             <div className="flex justify-center pb-3">
               <Button variant="outline" size="sm" className="h-8 rounded-full px-3.5" disabled={p.loadingOlder} onClick={p.onLoadOlder}>

@@ -878,7 +878,7 @@ export function DesktopShell() {
           ) : null}
         </div>
       ) : sidebarOpen ? (
-        <aside aria-label="Session list" className="relative shrink-0 border-r bg-background" style={{ width: sidebarW }}>
+        <aside aria-label="Session list" className="relative shrink-0 border-r border-border/60 bg-card" style={{ width: sidebarW }}>
           <Sidebar
             list={list}
             space={space}

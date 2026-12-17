@@ -381,7 +381,7 @@ function WorktreesGroup({ worktrees, editor }: { worktrees: BriefWorktree[]; edi
 }
 
 const rowClass = 'flex min-w-0 items-start gap-2 rounded-md py-1 text-sm'
-const linkClass = 'min-w-0 break-words text-primary underline decoration-primary/40 underline-offset-2 [overflow-wrap:anywhere] active:opacity-70'
+const linkClass = 'min-w-0 break-words text-primary decoration-primary/50 underline-offset-3 hover:underline focus-visible:underline [overflow-wrap:anywhere] active:opacity-70'
 
 function ResourceRow({ r, fileLinks }: { r: BriefResource; fileLinks: FileStats }) {
   const Icon = (r.kind && KIND_ICON[r.kind]) || StickyNoteIcon
