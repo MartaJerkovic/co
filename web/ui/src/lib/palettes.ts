@@ -4,7 +4,7 @@
 // Pure helpers, unit-tested in palettes.test.ts (which also checks these hexes against index.css
 // and the index.html pre-paint script).
 
-export type PaletteId = 'default' | 'earth' | 'dusk' | 'suite'
+export type PaletteId = 'default' | 'earth' | 'dusk' | 'winter' | 'suite'
 export type PaletteMode = 'light' | 'dark'
 
 export const PALETTE_KEY = 'fleet.palette'
@@ -51,6 +51,15 @@ export const PALETTES: readonly Palette[] = [
     swatch: {
       light: { background: '#faf9fc', card: '#f2f0f7', primary: '#6547c2' },
       dark: { background: '#121119', card: '#1a1823', primary: '#b3a0ff' },
+    },
+  },
+  {
+    id: 'winter',
+    label: 'Winter',
+    hint: 'Pine and snow, holly-berry accent',
+    swatch: {
+      light: { background: '#fafcfa', card: '#eaf2ed', primary: '#a3303d' },
+      dark: { background: '#101b17', card: '#15251e', primary: '#d9646b' },
     },
   },
   {

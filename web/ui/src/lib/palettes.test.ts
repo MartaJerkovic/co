@@ -7,6 +7,7 @@ import { PALETTES, parsePalette, themeColor, type PaletteMode } from './palettes
 test('parsePalette: known ids pass, anything else is Default', () => {
   expect(parsePalette('earth')).toBe('earth')
   expect(parsePalette('dusk')).toBe('dusk')
+  expect(parsePalette('winter')).toBe('winter')
   expect(parsePalette('suite')).toBe('suite')
   expect(parsePalette('default')).toBe('default')
   expect(parsePalette(null)).toBe('default')

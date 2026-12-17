@@ -285,6 +285,80 @@
   --host-3: #f2a7c3;
 }
 
+/* Winter: pine and snow, holly-berry accent, candle gold for "your turn". */
+:root[data-palette="winter"] {
+  --background: #fafcfa;
+  --foreground: #15231c;
+  --card: #eaf2ed;
+  --card-foreground: #15231c;
+  --popover: #ffffff;
+  --popover-foreground: #15231c;
+  --primary: #a3303d;
+  --primary-foreground: #fffafa;
+  --secondary: #dfeae3;
+  --secondary-foreground: #15231c;
+  --muted: #dfeae3;
+  --muted-foreground: #4a5e54;
+  --dimmer: #64776d;
+  --accent: #cbe0d4;
+  --accent-foreground: #15231c;
+  --destructive: #b3371c;
+  --border: #d3e0d8;
+  --input: #b9ccc1;
+  --ring: #c98a90;
+  --terminal: #eef4f0;
+
+  --status-waiting: #8a5c00;
+  --status-busy: #1b6a44;
+  --status-idle: #4f6359;
+  --status-unknown: #6f8077;
+  --status-error: #b3371c;
+
+  --host-0: #6b4fb0;
+  --host-1: #8f5a00;
+  --host-2: #146f78;
+  --host-3: #a8365c;
+}
+
+:root[data-palette="winter"].dark {
+  --background: #101b17;
+  --foreground: #eef3ee;
+  --card: #15251e;
+  --card-foreground: #eef3ee;
+  --popover: #1a2d25;
+  --popover-foreground: #eef3ee;
+  --primary: #d9646b;
+  --primary-foreground: #1b0f10;
+  --secondary: #1d3229;
+  --secondary-foreground: #eef3ee;
+  --muted: #1d3229;
+  --muted-foreground: #afc0b6;
+  --dimmer: #8fa298;
+  --accent: #2a4a3b;
+  --accent-foreground: #eef3ee;
+  --destructive: #f2906f;
+  --border: #243a30;
+  --input: #365145;
+  --ring: #a5595d;
+  --terminal: #0c1512;
+
+  --status-waiting: #e9c46a;
+  --status-busy: #6cc596;
+  --status-idle: #a3b5ab;
+  --status-unknown: #7f9288;
+  --status-error: #f2906f;
+
+  --host-0: #cdbcf2;
+  --host-1: #efd394;
+  --host-2: #9ad8d2;
+  --host-3: #efafc0;
+}
+
+:root[data-palette="winter"] {
+  --calm: oklch(from var(--status-busy) l 0.095 h);
+  --side: color-mix(in oklab, var(--calm) 12%, var(--card));
+}
+
 /* Safe-area padding (notch / home indicator) for a standalone PWA. */
 @utility pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
