@@ -299,7 +299,7 @@
   --secondary-foreground: #15231c;
   --muted: #e5eae7;
   --muted-foreground: #4a5e54;
-  --dimmer: #64776d;
+  --dimmer: #52635a;
   --accent: #d8e3dc;
   --accent-foreground: #15231c;
   --destructive: #b3371c;
@@ -332,12 +332,12 @@
   --secondary: #202824;
   --secondary-foreground: #e3e7e3;
   --muted: #202824;
-  --muted-foreground: #a9b4ad;
-  --dimmer: #8a958e;
+  --muted-foreground: #bcc7c0;
+  --dimmer: #9faba3;
   --accent: #26332d;
   --accent-foreground: #e3e7e3;
   --destructive: #e0917a;
-  --border: #262f2a;
+  --border: #303b35;
   --input: #38443e;
   --ring: #8a5c59;
   --terminal: #0f1412;
@@ -345,7 +345,7 @@
   --status-waiting: #d6b979;
   --status-busy: #7fb598;
   --status-idle: #a0aca5;
-  --status-unknown: #7f9288;
+  --status-unknown: #8f9b94;
   --status-error: #e0917a;
 
   --host-0: #cdbcf2;

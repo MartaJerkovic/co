@@ -125,7 +125,7 @@ export function OutboxBubbles({ items, desktop = false, onUndo, onRetry, onEdit,
                 it.state === 'failed'
                   ? 'border-destructive/50 bg-calm/10'
                   : it.state === 'sent'
-                    ? 'border-transparent bg-calm/26'
+                    ? 'border-transparent bg-calm/34'
                     : 'border-dashed border-calm/50 bg-calm/10 opacity-80',
               )}
             >

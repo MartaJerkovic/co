@@ -338,7 +338,7 @@ export function Composer({
           className={cn(
             'relative flex gap-2',
             desktop
-              ? cn('flex-wrap items-center gap-1 rounded-3xl border border-calm/25 bg-calm/8 px-2.5 pt-1.5 pb-2 transition-colors focus-within:border-calm/60', tooLong && 'border-destructive')
+              ? cn('flex-wrap items-center gap-1 rounded-3xl border border-calm/45 bg-calm/14 px-2.5 pt-1.5 pb-2 transition-colors focus-within:border-calm/80', tooLong && 'border-destructive')
               : 'items-end',
           )}
         >

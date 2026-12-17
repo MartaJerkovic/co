@@ -93,7 +93,7 @@ function BotInstructions({ text, caption }: { text: string; caption: string }) {
   const lines = text.split('\n').length
   return (
     <div className="flex w-full flex-col items-end">
-      <details className="group w-fit max-w-[80%] rounded-3xl bg-calm/26 text-foreground">
+      <details className="group w-fit max-w-[80%] rounded-3xl bg-calm/34 text-foreground">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 px-4 py-2.5 text-xs text-muted-foreground select-none [&::-webkit-details-marker]:hidden">
           <ChevronRightIcon className="size-3 transition-transform group-open:rotate-90" />
           <BotIcon className="size-3.5" />
@@ -172,7 +172,7 @@ const Bubble = memo(function Bubble({ m, caption, actions }: { m: Message; capti
     const shell = m.name === '!'
     return (
       <div className="flex w-full flex-col items-end pt-5 pb-2 first:pt-0">
-        <div className="flex w-fit max-w-[80%] flex-col gap-1.5 rounded-3xl bg-calm/26 px-4 py-2.5 whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+        <div className="flex w-fit max-w-[80%] flex-col gap-1.5 rounded-3xl bg-calm/34 px-4 py-2.5 whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
           <div>
             <CommandChip name={m.name} shell={shell} />
           </div>
@@ -203,7 +203,7 @@ const Bubble = memo(function Bubble({ m, caption, actions }: { m: Message; capti
         <div
           className={cn(
             'w-fit max-w-[80%] rounded-3xl px-4 py-2.5 whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]',
-            queued ? 'border border-dashed border-calm/50 bg-calm/10 opacity-80' : 'bg-calm/26',
+            queued ? 'border border-dashed border-calm/50 bg-calm/10 opacity-80' : 'bg-calm/34',
           )}
         >
           <UserText text={text} />
