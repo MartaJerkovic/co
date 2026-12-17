@@ -226,12 +226,12 @@ src/
   status and opens like a list row, else closed / gone. Hosts whose server or CLI predates jobs
   show a one-line note.
 - **Inline edits** (`InlineEdit`, the one inline editor — session titles and group names): click
-  the text to edit it in place; Enter or clicking away saves, Esc cancels; no edit buttons. The
+  the text to edit it in place (session titles: double-click, `doubleClick`); Enter or clicking away saves, Esc cancels; no edit buttons. The
   field is laid over the text in exactly its box, so nothing moves when it opens.
 - **Inline rename** (`EditableTitle`): rows, board cards and the session header show the one
   title; the tmux session name is not on rows any more (it follows the title — details panel only).
-  Open the editor with a click on the title (a tap on a touch screen only in the header — on a
-  row / card the tap opens it), ⌘E / F2 (the open session's header, else the cursor row/card),
+  Open the editor with a double click on the title — a single click on a row / card opens the
+  session (on a touch screen: a tap in the header; on a row / card the tap opens it), ⌘E / F2 (the open session's header, else the cursor row/card),
   ⌘K → Rename session…, or a long press on a row (touch). Saving is
   optimistic (spinner) → `POST …/rename`; a 409 (session waiting on a prompt) or an error rolls
   back with a toast; success toasts the new title and the tmux rename.
@@ -318,7 +318,7 @@ src/
     (and whether the model wrote the StackBrief); then the usual spawn watch opens the new session.
 - **Session detail** (`#/s/:host/:id`), fixed full-screen layout that follows the visual viewport
   (`fixed-app`: `--app-h` + `--app-top`, so the composer stays above the iOS keyboard):
-  - header: back, title (click to rename), status, host, "updated Xs ago", Chat | Term toggle, ⋯;
+  - header: back, title (double-click to rename), status, host, "updated Xs ago", Chat | Term toggle, ⋯;
   - **swipe right** anywhere = back (also in the installed PWA, which has no native back swipe):
     the screen follows the finger and snaps back unless the swipe is ≥ 70px, mostly horizontal
     and long (≥ 120px) or quick. Left alone: the textarea / inputs, open sheets, a text

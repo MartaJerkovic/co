@@ -22,7 +22,7 @@ export interface EditableTitleProps {
 }
 
 /**
- * A session's one title (`sessionTitle`), editable in place (InlineEdit): click it, Enter or
+ * A session's one title (`sessionTitle`), editable in place (InlineEdit): double-click it, Enter or
  * clicking away saves, Esc cancels. Saving is optimistic (hooks/useTitles.ts) and rolls back
  * with a toast when the session is busy or the rename fails.
  */
@@ -45,9 +45,10 @@ export function EditableTitle({ session, scope, fallbackKey, className, tapToEdi
         onCancel={stopEditing}
         className={cn(className, saving && 'opacity-70')}
         label="Session title"
-        hint={withHint('Rename', 'rename')}
+        hint={`${title}\n${withHint('Double-click to rename', 'rename')}`}
         maxLength={MAX_TITLE}
         tapToEdit={tapToEdit}
+        doubleClick
       />
       {saving ? <Loader2Icon aria-label="Saving" className="size-3 shrink-0 animate-spin text-dimmer" /> : null}
     </span>

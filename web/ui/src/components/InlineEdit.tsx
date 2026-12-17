@@ -25,14 +25,16 @@ export interface InlineEditProps {
    * it (long-press edits there), as a tap anywhere else on it does.
    */
   tapToEdit?: boolean
+  /** With a mouse, only a double click edits; a single click goes to what is underneath (a row opens its session). */
+  doubleClick?: boolean
 }
 
 /**
- * The app's one inline editor: click the text to edit it in place, Enter or clicking away
+ * The app's one inline editor: click (or double-click, `doubleClick`) the text to edit it in place, Enter or clicking away
  * saves, Esc cancels. No edit buttons; the field takes exactly the text's box (see
  * InlineField), so the layout never jumps.
  */
-export function InlineEdit({ value, editing, onEdit, onCommit, onCancel, className, label, hint, maxLength, tapToEdit = true }: InlineEditProps) {
+export function InlineEdit({ value, editing, onEdit, onCommit, onCancel, className, label, hint, maxLength, tapToEdit = true, doubleClick = false }: InlineEditProps) {
   if (editing) return <InlineField initial={value} onCommit={onCommit} onCancel={onCancel} className={className} label={label} maxLength={maxLength} />
   if (!onEdit) {
     return (
@@ -41,6 +43,11 @@ export function InlineEdit({ value, editing, onEdit, onCommit, onCancel, classNa
       </span>
     )
   }
+  const edit = (e: MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    onEdit()
+  }
   return (
     <button
       type="button"
@@ -48,13 +55,14 @@ export function InlineEdit({ value, editing, onEdit, onCommit, onCancel, classNa
       onClick={(e) => {
         // In a row / card on a touch screen: let the tap open it.
         if (!tapToEdit && coarsePointer()) return
-        e.preventDefault()
-        e.stopPropagation()
-        onEdit()
+        // `detail` 0: Enter / Space on the focused text, which has no double click.
+        if (doubleClick && !coarsePointer() && !(tapToEdit && e.detail === 0)) return
+        edit(e)
       }}
+      onDoubleClick={doubleClick ? (e) => !coarsePointer() && edit(e) : undefined}
       className={cn(
-        'min-w-0 cursor-text truncate rounded-sm text-left outline-none',
-        'hover:underline hover:decoration-dotted hover:underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50',
+        'min-w-0 truncate rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        doubleClick ? (tapToEdit ? 'cursor-default' : 'cursor-pointer') : 'cursor-text hover:underline hover:decoration-dotted hover:underline-offset-4',
         className,
       )}
     >
