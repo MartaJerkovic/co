@@ -58,8 +58,8 @@ export const PALETTES: readonly Palette[] = [
     label: 'Winter',
     hint: 'Pine and snow, holly-berry accent',
     swatch: {
-      light: { background: '#fafcfa', card: '#eaf2ed', primary: '#a3303d' },
-      dark: { background: '#101b17', card: '#15251e', primary: '#d9646b' },
+      light: { background: '#fafbfa', card: '#eff2f0', primary: '#8c4346' },
+      dark: { background: '#131816', card: '#181e1b', primary: '#c07b77' },
     },
   },
   {
