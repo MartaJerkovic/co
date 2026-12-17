@@ -30,8 +30,8 @@ import { closedPlace } from '@/lib/spaces'
 import { cn } from '@/lib/utils'
 
 const chip = cn(
-  'h-7 shrink-0 gap-1 rounded-full bg-transparent px-3 text-xs text-muted-foreground hover:bg-foreground/5',
-  'data-[state=on]:bg-foreground/9 data-[state=on]:text-foreground',
+  'h-7 shrink-0 gap-1 rounded-full bg-transparent px-3 text-xs text-muted-foreground hover:bg-calm/8',
+  'data-[state=on]:bg-calm/20 data-[state=on]:text-foreground',
 )
 
 export interface SidebarProps {
@@ -119,7 +119,7 @@ export function Sidebar({ list, sidebarView, space = null, now, cursorKey, selec
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onSearchKeyDown}
-            className="h-9 rounded-lg border-transparent bg-foreground/5 pr-9 pl-8 dark:bg-foreground/5 [&::-webkit-search-cancel-button]:hidden"
+            className="h-9 rounded-lg border-transparent bg-calm/8 pr-9 pl-8 dark:bg-calm/8 [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
@@ -254,7 +254,7 @@ export function SidebarRail({
   onPalette: () => void
 }) {
   return (
-    <nav aria-label="App" data-sidebar-rail data-tauri-drag-region className="titlebar-rail flex h-full w-12 shrink-0 flex-col items-center gap-1 bg-card py-3">
+    <nav aria-label="App" data-sidebar-rail data-tauri-drag-region className="titlebar-rail flex h-full w-12 shrink-0 flex-col items-center gap-1 bg-side py-3">
       <Button
         variant="ghost"
         size="icon"
@@ -262,7 +262,7 @@ export function SidebarRail({
         aria-current={sessionsActive ? 'page' : undefined}
         title={withHint('Sessions', 'sidebar')}
         onClick={onSessions}
-        className={cn('relative text-dimmer hover:text-foreground', sessionsActive && 'bg-foreground/9 text-foreground')}
+        className={cn('relative text-dimmer hover:text-foreground', sessionsActive && 'bg-calm/20 text-calm hover:text-calm')}
       >
         <MessagesSquareIcon />
         {waiting > 0 ? (
@@ -271,7 +271,7 @@ export function SidebarRail({
           </span>
         ) : null}
       </Button>
-      <Button variant="ghost" size="icon" aria-label="New session" title={withHint('New session', 'new')} onClick={onNew} className="bg-foreground/9 text-foreground hover:bg-foreground/15">
+      <Button variant="ghost" size="icon" aria-label="New session" title={withHint('New session', 'new')} onClick={onNew} className="bg-primary/18 text-primary hover:bg-primary/28 hover:text-primary">
         <PlusIcon />
       </Button>
       <ModuleButtons group="sessions" badges={spaceTurn} current={spaceActive} />
@@ -314,7 +314,7 @@ function IdleGroup({ label, sessions, open, onToggle, renderRow }: { label: stri
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium text-dimmer hover:text-foreground"
+        className="flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium text-muted-foreground hover:text-foreground"
       >
         <ChevronRightIcon className={cn('size-3.5 transition-transform', open && 'rotate-90')} />
         {label} · {sessions.length}

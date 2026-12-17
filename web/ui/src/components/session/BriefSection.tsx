@@ -381,7 +381,7 @@ function WorktreesGroup({ worktrees, editor }: { worktrees: BriefWorktree[]; edi
 }
 
 const rowClass = 'flex min-w-0 items-start gap-2 rounded-md py-1 text-sm'
-const linkClass = 'min-w-0 break-words text-primary decoration-primary/50 underline-offset-3 hover:underline focus-visible:underline [overflow-wrap:anywhere] active:opacity-70'
+const linkClass = 'min-w-0 break-words text-calm decoration-calm/50 underline-offset-3 hover:underline focus-visible:underline [overflow-wrap:anywhere] active:opacity-70'
 
 function ResourceRow({ r, fileLinks }: { r: BriefResource; fileLinks: FileStats }) {
   const Icon = (r.kind && KIND_ICON[r.kind]) || StickyNoteIcon
@@ -426,7 +426,7 @@ function ResourceRow({ r, fileLinks }: { r: BriefResource; fileLinks: FileStats 
           type="button"
           onClick={() => fileLinks.api.open(r.path as string, 'code')}
           title={`Preview ${path}`}
-          className="min-w-0 cursor-pointer text-left font-mono text-[0.8125rem] break-all text-foreground underline decoration-primary/35 decoration-dotted underline-offset-[3px] outline-none hover:decoration-primary hover:decoration-solid focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-w-0 cursor-pointer text-left font-mono text-[0.8125rem] break-all text-foreground underline decoration-calm/50 decoration-dotted underline-offset-[3px] outline-none hover:decoration-calm hover:decoration-solid focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
         >
           {path}
         </button>

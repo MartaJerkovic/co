@@ -77,7 +77,7 @@ export function ModuleButtons({
       {modules.map((m) => {
         const title = m.hint ? withHint(m.label, m.hint) : m.label
         const active = m.id === current || (!!m.href && (location === m.href.slice(1) || location.startsWith(`${m.href.slice(1)}/`)))
-        const cls = cn('relative text-dimmer hover:text-foreground', active && 'bg-foreground/9 text-foreground', className)
+        const cls = cn('relative text-dimmer hover:text-foreground', active && 'bg-calm/20 text-calm hover:text-calm', className)
         const badge = badges[m.id] ?? 0
         return m.href ? (
           <Button key={m.id} asChild variant="ghost" size={size} className={cls}>

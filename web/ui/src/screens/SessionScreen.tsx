@@ -800,7 +800,7 @@ export function SessionScreen({
               onValueChange={(v) => v && setMode(v as DetailMode)}
               spacing={0}
               aria-label="View mode"
-              className="shrink-0 rounded-full bg-foreground/5 p-0.5"
+              className="shrink-0 rounded-full bg-calm/8 p-0.5"
             >
               <ToggleGroupItem value="chat" aria-label="Chat view" title={withHint('Chat', 'mode')} className={modeItem}>
                 <MessageSquareTextIcon />
@@ -878,4 +878,4 @@ const WORKING_POLL_MS = 1000
 const KEY_ECHO_MS = 80
 
 const modeItem =
-  'size-8 rounded-full! text-dimmer data-[state=on]:bg-foreground/9 data-[state=on]:text-foreground [&_svg:not([class*=size-])]:size-4'
+  'size-8 rounded-full! text-dimmer data-[state=on]:bg-calm/20 data-[state=on]:text-foreground [&_svg:not([class*=size-])]:size-4'

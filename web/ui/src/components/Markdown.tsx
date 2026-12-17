@@ -27,7 +27,7 @@ function Highlighted({ v }: { v: string }) {
 }
 
 const linkClass =
-  'text-primary decoration-primary/50 underline-offset-3 break-all hover:underline focus-visible:underline active:opacity-70 [overflow-wrap:anywhere]'
+  'text-calm decoration-calm/50 underline-offset-3 break-all hover:underline focus-visible:underline active:opacity-70 [overflow-wrap:anywhere]'
 
 function Link({ href, children }: { href: string; children: ReactNode }) {
   // A link into this app (`<origin>/#/…`, e.g. the inbox brief's session links) opens in place.
@@ -46,9 +46,9 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
   )
 }
 
-const codeClass = 'rounded-md bg-foreground/8 px-1.5 py-0.5 font-mono text-[0.86em] text-foreground [overflow-wrap:anywhere]'
+const codeClass = 'rounded-md bg-calm/14 px-1.5 py-0.5 font-mono text-[0.86em] text-foreground [overflow-wrap:anywhere]'
 const fileClass =
-  'cursor-pointer underline decoration-foreground/25 decoration-dotted underline-offset-4 hover:decoration-primary hover:decoration-solid focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring'
+  'cursor-pointer underline decoration-calm/50 decoration-dotted underline-offset-4 hover:decoration-calm hover:decoration-solid focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring'
 
 /** A path that exists on the session's host: opens the preview (a button, not an href). */
 function FileLink({ links, raw, source, children }: { links: FileLinkApi; raw: string; source: FileLinkSource; children: ReactNode }) {
@@ -57,7 +57,7 @@ function FileLink({ links, raw, source, children }: { links: FileLinkApi; raw: s
       role="button"
       tabIndex={0}
       title={`Preview ${raw}`}
-      className={cn(fileClass, source !== 'code' && 'text-primary')}
+      className={cn(fileClass, source !== 'code' && 'text-calm')}
       onClick={(e) => {
         e.stopPropagation()
         links.open(raw, source)

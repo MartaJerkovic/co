@@ -19,7 +19,7 @@ export function CompactHint({ context: c, onCompact, inline = false }: { context
         type="button"
         onClick={onCompact}
         title={pct === null ? 'Send /compact to summarise the conversation' : `${100 - pct}% context left — send /compact to summarise the conversation`}
-        className="inline-flex h-5 shrink-0 items-center gap-1 rounded-md px-1 text-[0.6875rem] text-dimmer transition-colors hover:bg-foreground/8 hover:text-foreground"
+        className="inline-flex h-5 shrink-0 items-center gap-1 rounded-md px-1 text-[0.6875rem] text-dimmer transition-colors hover:bg-calm/14 hover:text-foreground"
       >
         <ShrinkIcon className="size-3" />
         Compact

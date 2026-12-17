@@ -90,16 +90,16 @@ export function SessionRow({ session: s, now, selected, cursor, inStack, turn, c
         title={subtitle || undefined}
         className={cn(
           'group/row relative block rounded-lg px-2.5 py-2 transition-colors outline-none',
-          'hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50',
-          selected && 'bg-foreground/9 hover:bg-foreground/9',
-          cursor && 'ring-2 ring-foreground/20',
+          'hover:bg-calm/8 focus-visible:ring-2 focus-visible:ring-ring/50',
+          selected && 'bg-calm/24 hover:bg-calm/24',
+          cursor && 'ring-2 ring-calm/40',
         )}
       >
         <div className="flex min-h-5 min-w-0 items-center gap-2">
           <EditableTitle session={s} scope="row" className={cn('text-[0.9375rem]', waiting ? 'font-semibold text-foreground' : selected ? 'font-medium text-foreground' : 'text-foreground/85')} />
           {multiHost ? <HostBadge host={s.host} /> : null}
           <span className="relative flex shrink-0 items-center">
-            <span className="flex items-center gap-2 text-xs text-dimmer tabular-nums transition-opacity group-hover/row:opacity-0 group-has-[[data-close]:focus-visible]/row:opacity-0">
+            <span className={cn('flex items-center gap-2 text-xs tabular-nums transition-opacity group-hover/row:opacity-0 group-has-[[data-close]:focus-visible]/row:opacity-0', selected ? 'text-foreground/80' : 'text-muted-foreground')}>
               {(s.context?.pct ?? 0) >= LOW_CONTEXT_PCT ? <ContextMeter context={s.context} /> : null}
               {relTime(s.updated_at, now)}
               {waiting || meta.key !== 'idle' ? <StatusDot status={waiting ? 'waiting' : s.status} title={turn ? 'Your turn' : statusLabel(s)} className="size-2" /> : null}

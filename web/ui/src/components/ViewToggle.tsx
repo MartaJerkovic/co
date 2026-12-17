@@ -20,7 +20,7 @@ export function ViewToggle({
   className?: string
 }) {
   const item = cn(
-    'gap-1 rounded-md! px-2 text-muted-foreground data-[state=on]:bg-foreground/9 data-[state=on]:text-foreground',
+    'gap-1 rounded-md! px-2 text-muted-foreground data-[state=on]:bg-calm/20 data-[state=on]:text-foreground',
     size === 'lg' ? 'h-10 min-w-11 text-sm' : 'h-7 min-w-7 text-xs',
   )
   return (
@@ -30,7 +30,7 @@ export function ViewToggle({
       onValueChange={(v) => v && onChange(v as ViewMode)}
       aria-label="View"
       spacing={0}
-      className={cn('shrink-0 rounded-lg bg-foreground/5 p-0.5', className)}
+      className={cn('shrink-0 rounded-lg bg-calm/8 p-0.5', className)}
     >
       <ToggleGroupItem value="list" aria-label="List view" title="List view" className={item}>
         <ListIcon className="size-3.5" />

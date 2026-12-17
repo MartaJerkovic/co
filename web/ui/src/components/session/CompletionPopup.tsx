@@ -49,7 +49,7 @@ export function CompletionPopup({ id, kind, items, active, status, desktop, onHo
               data-index={i}
               role="option"
               aria-selected={i === active}
-              className={cn('flex cursor-pointer flex-col gap-0.5 px-3 py-1.5', desktop ? '' : 'py-2', i === active && 'bg-foreground/9')}
+              className={cn('flex cursor-pointer flex-col gap-0.5 px-3 py-1.5', desktop ? '' : 'py-2', i === active && 'bg-calm/20')}
               onMouseMove={() => i !== active && onHover(i)}
               onClick={() => onPick(s)}
             >

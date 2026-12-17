@@ -105,7 +105,7 @@ export function DormantSection({
         aria-expanded={expanded}
         onClick={() => setOpen((o) => !o)}
         title="Stopped by a reboot"
-        className="flex min-h-8 items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium text-dimmer outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex min-h-8 items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <ChevronRightIcon className={cn('size-3.5 transition-transform', expanded && 'rotate-90')} />
         <MoonIcon className="size-3.5" />

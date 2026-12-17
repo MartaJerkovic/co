@@ -46,6 +46,8 @@
   --color-status-rotting: color-mix(in oklab, var(--status-waiting), var(--status-error));
 
   /* fleet: per-host badge colour slots 0..3 (see lib/format.ts hostColorSlot) */
+  --color-calm: var(--calm);
+  --color-side: var(--side);
   --color-host-0: var(--host-0);
   --color-host-1: var(--host-1);
   --color-host-2: var(--host-2);
@@ -129,6 +131,13 @@
   --host-1: #ffd28a;
   --host-2: #8fd8e8;
   --host-3: #f2a7c3;
+}
+
+/* The soft blue of selections, user bubbles, links and the sidebar: mixed from the palette's own
+   host colours, so every palette and mode has its shade. `--primary` is left to actions. */
+:root {
+  --calm: oklch(from color-mix(in oklab, var(--host-0) 35%, var(--host-2)) l 0.115 h);
+  --side: color-mix(in oklab, var(--calm) 9%, var(--card));
 }
 
 /* Palettes (Settings → Theme, lib/palettes.ts): `data-palette` on <html>, orthogonal to light/dark.

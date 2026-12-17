@@ -121,12 +121,12 @@ export function OutboxBubbles({ items, desktop = false, onUndo, onRetry, onEdit,
           {strip ? null : (
             <div
               className={cn(
-                'w-fit max-w-[80%] rounded-3xl border px-4 py-2.5 whitespace-pre-wrap text-secondary-foreground transition-opacity [overflow-wrap:anywhere]',
+                'w-fit max-w-[80%] rounded-3xl border px-4 py-2.5 whitespace-pre-wrap text-foreground transition-opacity [overflow-wrap:anywhere]',
                 it.state === 'failed'
-                  ? 'border-destructive/50 bg-secondary/60'
+                  ? 'border-destructive/50 bg-calm/10'
                   : it.state === 'sent'
-                    ? 'border-transparent bg-secondary'
-                    : 'border-dashed border-foreground/20 bg-secondary/60 opacity-80',
+                    ? 'border-transparent bg-calm/26'
+                    : 'border-dashed border-calm/50 bg-calm/10 opacity-80',
               )}
             >
               {it.text}
