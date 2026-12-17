@@ -311,7 +311,8 @@ export function createSpawner({
           await run(tmux, ['send-keys', '-t', `${name}:`, 'Enter'], { timeout: 5000 });
           return true;
         }
-        if (/OpenAI Codex|Ask Codex|for shortcuts/.test(text)) return false; // Codex is up
+        // Codex is up, or asks about new hooks: trusting those is the user's call, made in the chat.
+        if (/OpenAI Codex|Ask Codex|for shortcuts|Hooks need review/.test(text)) return false;
         continue;
       }
       if (harness === 'pi') {

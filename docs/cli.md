@@ -72,7 +72,8 @@ fleet drives three coding agents: **Claude Code** (`claude`, the default), **Cod
 matched to their transcript by cwd and start time (see
 [architecture](architecture.md#other-harnesses)). A Codex session sitting on an approval prompt is
 `waiting` (`waiting_for`: `exec approval`, `patch approval`, …): Codex does not record the
-prompt, so fleet reads it off the tmux pane. Peek, send, keys, kill, rename (`/rename` in
+prompt, so fleet reads it off the tmux pane. A menu Codex stops at before your prompt (trust this
+folder, new hooks) is `waiting` too, with its heading as `waiting_for`. Peek, send, keys, kill, rename (`/rename` in
 Codex, `/name` in pi — held while the session is busy) and restore (`codex resume <id>`,
 `pi --session <id>`) work the same; briefs, naming and the web's question answering are
 Claude-only for now.

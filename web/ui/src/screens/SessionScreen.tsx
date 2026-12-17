@@ -269,9 +269,11 @@ export function SessionScreen({
     },
     [host, id],
   )
-  const chatIdle = mode === 'chat' && chat?.status === 'idle'
-  const chatBusy = mode === 'chat' && chat?.status === 'busy'
-  const chatWaiting = mode === 'chat' && chat?.status === 'waiting'
+  // Before the first prompt there is no transcript to load: the fleet row says how the session is.
+  const chatStatus = mode === 'chat' ? (chat?.status ?? session?.status) : null
+  const chatIdle = !!chat && chatStatus === 'idle'
+  const chatBusy = !!chat && chatStatus === 'busy'
+  const chatWaiting = chatStatus === 'waiting'
   // The servers a session in a previews space started, offered as Preview links in the header.
   const previews = usePreviews(host, id, session?.cwd)
   const refreshScreen = usePoller(pollScreen, chatBusy || chatWaiting ? WORKING_POLL_MS : SUGGESTION_POLL_MS, { enabled: chatIdle || chatBusy || chatWaiting })
@@ -640,7 +642,7 @@ export function SessionScreen({
                 </span>
               ) : null}
               <ContextMeter context={session?.context} />
-              {(session?.harness || 'claude') === 'claude' && !lockedReason && !gone && !outbox.some((it) => it.state !== 'sent' && it.text.trim() === '/compact') ? (
+              {chat && !lockedReason && !gone && !outbox.some((it) => it.state !== 'sent' && it.text.trim() === '/compact') ? (
                 <CompactHint inline context={session?.context} onCompact={() => send('/compact')} />
               ) : null}
               {pane && !inspector && session?.cwd ? (

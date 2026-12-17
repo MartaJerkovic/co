@@ -268,3 +268,15 @@ test('the reader grows the tail when huge tool results leave too few messages fo
   const capped = createTranscriptReader({ home, maxBytes: 1000, maxGrownBytes: 4000 });
   assert.equal((await capped.messages(session, 60)).truncated, true);
 });
+
+test('parseCodexTranscript: /compact shows as a command, an automatic compaction does not', () => {
+  const line = (type, payload) => JSON.stringify({ timestamp: '2026-12-17T18:11:45.000Z', type, payload });
+  const user = line('response_item', { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'go' }] });
+  const started = line('event_msg', { type: 'task_started' });
+  const compacted = line('compacted', { message: '', replacement_history: [] });
+  const complete = line('event_msg', { type: 'task_complete' });
+  const manual = parseCodexTranscript([started, user, complete, started, compacted, complete].join('\n'));
+  assert.deepEqual(manual.map((m) => [m.kind, m.text]), [['user', 'go'], ['command', '/compact']]);
+  const automatic = parseCodexTranscript([started, compacted, user, complete].join('\n'));
+  assert.deepEqual(automatic.map((m) => m.text), ['go']);
+});

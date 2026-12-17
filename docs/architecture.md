@@ -261,6 +261,11 @@ to run the following command?`, `… make the following edits?`, `… grant thes
 you want to approve network access to …`, `… needs your approval.`. It makes the session
 `waiting`, `waiting_for` `exec approval` / `patch approval` / `permissions approval` / `network
 approval` / `terminal input approval` / `mcp approval`; a screen without one leaves it `busy`.
+An `idle` Codex session in a tmux pane, also one with no transcript yet, has its screen read for a
+menu that holds back its prompt (trust this folder, new hooks, an update): a heading, numbered
+choices with the cursor on one (`› 1. …`), and the key hints (`enter confirm · esc skip`) as the
+last line. It is then `waiting`, and `waiting_for` is the heading (`Folder access`, `Hooks need
+review`). The web chat shows the menu and takes the answer, also before there is a conversation.
 Without a readable screen (iTerm, a pane that does not answer in time), a tool call whose
 `sandbox_permissions` argument is `"require_escalated"` and has no output yet counts as `exec
 approval` — the field itself, read from the call's JSON arguments or, for the code-mode `exec`

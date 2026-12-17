@@ -264,8 +264,8 @@ export function promptSuggestion(capture: string | null | undefined): string | n
 const RULE_START_RE = /^[▔─━]{20,}/
 const RULE_RE = /^[▔─━]{20,}$/
 const TAIL_WINDOW = 60
-/** The key hints at the bottom of every Claude Code prompt and dialog. */
-const PROMPT_FOOTER_RE = /Esc to (?:cancel|go back|exit)|Enter to (?:select|confirm|continue)|to navigate/i
+/** The key hints at the bottom of every Claude Code prompt and dialog, and of Codex's menus (`enter confirm · esc skip`). */
+const PROMPT_FOOTER_RE = /Esc to (?:cancel|go back|exit)|Enter to (?:select|confirm|continue)|to navigate|^\s*enter \w+ · esc \w+/im
 /** The cursor on a numbered choice: the Submit step of a multi-question prompt has no key hints. */
 const PROMPT_CHOICE_RE = /^\s*❯ \d+\. /m
 

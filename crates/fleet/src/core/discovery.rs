@@ -500,8 +500,13 @@ fn harness_session(
             status: "idle".into(),
             ..Default::default()
         });
-    if p.harness == Harness::Codex && state.status == "busy" {
-        codex_prompt_from_screen(&mut state, handle.as_deref().filter(|_| pane.is_some()));
+    if p.harness == Harness::Codex {
+        let tmux_pane = handle.as_deref().filter(|_| pane.is_some());
+        match state.status.as_str() {
+            "busy" => codex_prompt_from_screen(&mut state, tmux_pane),
+            "idle" => codex_menu_from_screen(&mut state, tmux_pane),
+            _ => {}
+        }
     }
     Session {
         pid: p.pid,
@@ -548,6 +553,16 @@ fn codex_prompt_from_screen(state: &mut harness::State, tmux_pane: Option<&str>)
     if let Some(w) = waits_for {
         state.status = "waiting".into();
         state.waiting_for = Some(w.into());
+    }
+}
+
+/// An idle Codex session, or one with no transcript yet, may be stopped at a menu (trust this
+/// folder, review new hooks, an update) that holds back its prompt and is only on the screen.
+fn codex_menu_from_screen(state: &mut harness::State, tmux_pane: Option<&str>) {
+    let screen = tmux_pane.and_then(crate::core::backend::tmux_screen);
+    if let Some(heading) = screen.as_deref().and_then(harness::codex_menu_heading) {
+        state.status = "waiting".into();
+        state.waiting_for = Some(heading);
     }
 }
 

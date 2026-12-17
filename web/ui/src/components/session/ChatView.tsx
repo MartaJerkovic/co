@@ -342,6 +342,8 @@ export function ChatView(p: ChatViewProps) {
     if (candidates.length) requestStats(candidates)
   }, [p.messages, requestStats])
 
+  // A question at startup (trust this folder, new hooks) comes before there is a conversation.
+  const asksFirst = p.messages === null && !p.gone && p.status === 'waiting'
   let body
   if (p.messages === null) {
     body = p.gone ? (
@@ -391,9 +393,9 @@ export function ChatView(p: ChatViewProps) {
               </Button>
             </div>
           ) : null}
-          {p.fileLinks ? <FileLinksContext.Provider value={p.fileLinks.api}>{body}</FileLinksContext.Provider> : body}
+          {asksFirst ? null : p.fileLinks ? <FileLinksContext.Provider value={p.fileLinks.api}>{body}</FileLinksContext.Provider> : body}
           {p.outbox}
-          {p.messages ? <Typing status={p.status} waitingFor={p.waitingFor} asking={!!asking && !!p.questionActions} working={p.working} screenTail={p.screenTail} onTermInput={p.onTermInput} /> : null}
+          {p.messages || asksFirst ? <Typing status={p.status} waitingFor={p.waitingFor} asking={!!asking && !!p.questionActions} working={p.working} screenTail={p.screenTail} onTermInput={p.onTermInput} /> : null}
         </div>
       </div>
       <LatestButton show={!following} onClick={jump} />

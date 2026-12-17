@@ -1065,6 +1065,49 @@ fn is_answer_line(line: &str) -> bool {
             .is_some_and(|rest| rest.starts_with("Yes,") || rest.starts_with("No,"))
 }
 
+/// The heading of the menu a Codex screen stops at outside a turn: `Folder access`,
+/// `Hooks need review`, an update or model choice at startup.
+///
+/// Codex draws such a menu at the bottom, in place of the composer: a heading and its text,
+/// numbered choices with the cursor on one (`› 1. Review hooks`), then the key hints
+/// (`enter confirm · esc skip`). The hints are required as the last line, so a numbered list
+/// in the conversation or in the composer, which has the status line below it, is no menu.
+pub fn codex_menu_heading(screen: &str) -> Option<String> {
+    let lines: Vec<&str> = screen.lines().filter(|l| !l.trim().is_empty()).collect();
+    let (hints, above) = lines.split_last()?;
+    let hints = hints.trim().to_lowercase();
+    if !hints.starts_with("enter ") && !hints.starts_with("press enter ") {
+        return None;
+    }
+    let last = above.iter().rposition(|l| choice_number(l).is_some())?;
+    if above[last + 1..].iter().any(|l| !l.starts_with(' ')) {
+        return None;
+    }
+    let first = above[..=last]
+        .iter()
+        .rposition(|l| choice_number(l) == Some(1))?;
+    let choices = &above[first..=last];
+    if last == first || !choices.iter().any(|l| l.trim_start().starts_with('›')) {
+        return None;
+    }
+    let start = above[..first]
+        .iter()
+        .rposition(|l| !l.starts_with(' '))
+        .map_or(0, |i| i + 1);
+    Some(
+        above[start..first]
+            .first()
+            .map_or("question", |l| l.trim())
+            .to_string(),
+    )
+}
+
+/// `› 1. Review hooks` → 1.
+fn choice_number(line: &str) -> Option<u32> {
+    let l = line.trim_start().trim_start_matches('›').trim_start();
+    l.split_once(". ")?.0.parse().ok()
+}
+
 fn pi_state(text: &str) -> State {
     let mut st = State {
         status: "idle".into(),
@@ -1442,6 +1485,31 @@ mod tests {
         assert_eq!(st.status, "busy");
         assert_eq!(st.waiting_for, None);
         assert!(st.escalation_pending);
+    }
+
+    #[test]
+    fn codex_menus_outside_a_turn_are_read_off_the_screen() {
+        let trust = include_str!("../../../../testdata/codex/folder-trust-pane.txt");
+        assert_eq!(codex_menu_heading(trust).as_deref(), Some("Folder access"));
+        let hooks = include_str!("../../../../testdata/codex/hooks-review-pane.txt");
+        assert_eq!(
+            codex_menu_heading(hooks).as_deref(),
+            Some("Hooks need review")
+        );
+        // A resumed session: the conversation is above the menu.
+        let resumed = format!("› hi\n\n• Hello!\n{hooks}");
+        assert_eq!(
+            codex_menu_heading(&resumed).as_deref(),
+            Some("Hooks need review")
+        );
+        // Answered: the composer is back below it.
+        let composer = "› Ask Codex to do anything\n\n  gpt-6 default · ~/Code/project\n";
+        assert_eq!(codex_menu_heading(&format!("{hooks}\n{composer}")), None);
+        assert_eq!(codex_menu_heading(composer), None);
+        // A numbered list in the composer.
+        let draft = "• Done.\n\n› 1. first\n  2. second\n\n  gpt-6 default · ~/Code/project\n";
+        assert_eq!(codex_menu_heading(draft), None);
+        assert_eq!(codex_menu_heading(""), None);
     }
 
     #[test]

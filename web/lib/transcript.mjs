@@ -246,9 +246,11 @@ function isCodexContext(text) {
 /**
  * Codex rollout JSONL (`~/.codex/sessions/…/rollout-*.jsonl`) → chat messages, same shape as
  * parseTranscript. Assistant text is `final` unless a tool call follows it within the turn.
+ * Codex records no prompt for `/compact`: a turn that holds nothing but a compaction is one.
  */
 export function parseCodexTranscript(text) {
   const out = [];
+  let turn = null; // the running turn: has it any items, and when was it compacted
   let lastAssistant = null; // the turn's latest assistant message, until a tool call or user turn
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
@@ -261,6 +263,13 @@ export function parseCodexTranscript(text) {
     const p = entry?.payload;
     if (!p || typeof p !== 'object') continue;
     const ts = entry.timestamp ? Date.parse(entry.timestamp) || null : null;
+    if (entry.type === 'event_msg' && p.type === 'task_started') turn = { items: false, compacted: false, ts: null };
+    if (entry.type === 'response_item' && turn) turn.items = true;
+    if (entry.type === 'compacted' && turn) Object.assign(turn, { compacted: true, ts });
+    if (entry.type === 'event_msg' && p.type === 'task_complete') {
+      if (turn?.compacted && !turn.items) out.push({ role: 'system', kind: 'command', name: '/compact', text: '/compact', ts: turn.ts });
+      turn = null;
+    }
     if (entry.type === 'response_item' && p.type === 'message') {
       const body = textOfContent(p.content, p.role === 'user' ? 'input_text' : 'output_text').trim();
       if (!body) continue;
