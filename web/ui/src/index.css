@@ -133,10 +133,10 @@
   --host-3: #f2a7c3;
 }
 
-/* The soft blue of selections, user bubbles, links and the sidebar: mixed from the palette's own
-   host colours, so every palette and mode has its shade. `--primary` is left to actions. */
+/* The sage of selections, user bubbles, links and the sidebar: the palette's own green, softened,
+   so every palette and mode has its shade. `--primary` is left to actions. */
 :root {
-  --calm: oklch(from color-mix(in oklab, var(--host-0) 35%, var(--host-2)) l 0.115 h);
+  --calm: oklch(from var(--status-busy) calc(l + 0.03) 0.07 h);
   --side: color-mix(in oklab, var(--calm) 9%, var(--card));
 }
 
