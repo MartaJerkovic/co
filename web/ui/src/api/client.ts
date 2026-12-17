@@ -1,6 +1,7 @@
 // Typed client for the fleet web HTTP API. Same origin (the server serves this UI);
 // in dev, Vite proxies /api to a running server (see vite.config.ts).
 import type {
+  DiffFile,
   DiffResponse,
   DiffsResponse,
   ReviewAnchor,
@@ -169,6 +170,11 @@ export const api = {
   /** Every checkout the session works in (cwd's + those of the files it worked on); `since` = the last fingerprint. */
   diffs: (host: string, id: string, since: string | null = null, o: Opts = {}) =>
     request<DiffsResponse>(`${sessionPath(host, id, 'diffs')}${since ? `?since=${enc(since)}` : ''}`, o),
+  /** Some files of a checkout's diff, by its root, base and tree ids. `full`: each file whole, its changes in place. */
+  diffFiles: (host: string, id: string, at: { root: string; base: string; tree: string; paths: string[]; full?: boolean }, o: Opts = {}) => {
+    const q = [`root=${enc(at.root)}`, `base=${enc(at.base)}`, `tree=${enc(at.tree)}`, ...at.paths.map((p) => `path=${enc(p)}`), ...(at.full ? ['full=1'] : [])].join('&')
+    return request<{ host: string; root: string; files: DiffFile[]; truncated: boolean }>(`${sessionPath(host, id, 'diffs/files')}?${q}`, o)
+  },
   review: (host: string, id: string, o: Opts = {}) => request<ReviewState>(sessionPath(host, id, 'review'), o),
   /** `draft: false` types the comment into the session now; `true` keeps it for `submitReview`. */
   reviewComment: (host: string, id: string, body: ReviewAnchor & { body: string; draft: boolean; base?: string | null }, o: Opts = {}) =>
@@ -365,6 +371,11 @@ export const api = {
   /** The diff reviewer over a PR without a session: the diff from the host's clone (`refetch`: fetch now). */
   prDiff: (host: string, pr: PrKey, since: string | null, refetch = false, o: Opts = {}) =>
     request<PrDiffResponse>(`${prPath(host, pr)}/diff?${new URLSearchParams({ ...(since ? { since } : {}), ...(refetch ? { refetch: '1' } : {}) })}`, o),
+  /** Some files of a PR's diff by its base and head ids; `full`: each file whole, its changes in place. */
+  prFiles: (host: string, pr: PrKey, at: { base: string; tree: string; paths: string[]; full?: boolean }, o: Opts = {}) => {
+    const q = [`base=${enc(at.base)}`, `tree=${enc(at.tree)}`, ...at.paths.map((p) => `path=${enc(p)}`), ...(at.full ? ['full=1'] : [])].join('&')
+    return request<{ host: string; files: DiffFile[]; truncated: boolean }>(`${prPath(host, pr)}/files?${q}`, o)
+  },
   prNotes: (host: string, pr: PrKey, o: Opts = {}) => request<PrNotesState>(`${prPath(host, pr)}/notes`, o),
   prNoteCreate: (host: string, pr: PrKey, body: ReviewAnchor & { body: string; base?: string | null }, o: Opts = {}) =>
     request<PrNotesState & { thread: PrNote }>(`${prPath(host, pr)}/notes`, { ...o, method: 'POST', body }),

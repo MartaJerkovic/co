@@ -322,3 +322,50 @@ test('prDiff: a PR from a clone, no checkout — refs fetched privately, diffed 
   await assert.rejects(differ.prDiff(clone.dir, { number: 8, baseBranch: 'main' }), { status: 502 });
   await assert.rejects(differ.prDiff(clone.dir, { number: 7, baseBranch: '--upload-pack=x' }), { status: 400 });
 });
+
+test('filesAt full: the whole file as one hunk, its changes in place; bad ids and paths are refused', async (t) => {
+  const r = repo(t);
+  const lines = Array.from({ length: 40 }, (_, i) => `line ${i + 1}`);
+  r.write('a.txt', lines.join('\n') + '\n');
+  r.git('add', '-A');
+  r.git('commit', '-qm', 'init');
+  lines[4] = 'FIVE';
+  lines[34] = 'THIRTY-FIVE';
+  r.write('a.txt', lines.join('\n') + '\n');
+  const differ = createDiffer({ run, home: '/nonexistent' });
+  const [lr] = (await differ.diffAll([r.dir])).repos;
+  const at = { base: lr.base.sha, tree: lr.tree, paths: ['a.txt'] };
+  assert.equal((await differ.filesAt(r.dir, at)).files[0].hunks.length, 2);
+  const [f] = (await differ.filesAt(r.dir, { ...at, full: true })).files;
+  assert.equal(f.hunks.length, 1);
+  const ls = f.hunks[0].lines;
+  assert.equal(ls.filter((l) => l.t !== '-').length, 40);
+  assert.deepEqual(ls.filter((l) => l.t !== ' ').map((l) => [l.t, l.text]), [['-', 'line 5'], ['+', 'FIVE'], ['-', 'line 35'], ['+', 'THIRTY-FIVE']]);
+  assert.deepEqual([f.additions, f.deletions], [2, 2]);
+  await assert.rejects(differ.filesAt(r.dir, { ...at, base: '--output=x' }), { status: 400 });
+  await assert.rejects(differ.filesAt(r.dir, { ...at, paths: [] }), { status: 400 });
+  await assert.rejects(differ.filesAt(r.dir, { ...at, paths: ['/etc/hosts'] }), { status: 400 });
+});
+
+test('HTTP: …/diffs/files — a file whole by root + base + tree; a path that is not a checkout root is a 400', async (t) => {
+  const r = repo(t);
+  r.write('a.txt', 'one\n');
+  r.git('add', '-A');
+  r.git('commit', '-qm', 'init');
+  r.write('a.txt', 'two\n');
+  const id = 'aaaaaaaa-0000-0000-0000-000000000003';
+  const config = normalizeConfig({ self: 'laptop' }, { env: {}, home: '/home/tester' });
+  const fleet = { localHost: async () => ({ name: 'laptop', ok: true, sessions: [{ session_id: id, cwd: r.dir, status: 'idle', backend: 'tmux' }] }) };
+  const api = createApi({ config, fleet, backend: {}, transcripts: {}, spawner: {}, differ: createDiffer({ run, home: '/nonexistent-home' }), warmFleet: false });
+  t.after(() => api.stop());
+  const server = createHttpServer({ handleApi: api, uiDir: null });
+  await new Promise((res) => server.listen(0, '127.0.0.1', res));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}/api/hosts/laptop/sessions/aaaaaaaa/diffs`;
+  const [entry] = (await (await fetch(base)).json()).repos;
+  const q = (root) => new URLSearchParams({ root, base: entry.base.sha, tree: entry.tree, path: 'a.txt', full: '1' });
+  const body = await (await fetch(`${base}/files?${q(entry.root)}`)).json();
+  assert.deepEqual(body.files.map((f) => [f.path, f.hunks[0].lines.map((l) => l.t + l.text)]), [['a.txt', ['-one', '+two']]]);
+  assert.equal((await fetch(`${base}/files?${q(`${entry.root}/sub`)}`)).status, 400);
+  assert.equal((await fetch(`${base}/files?${q('/')}`)).status, 400);
+});

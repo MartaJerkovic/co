@@ -1,10 +1,12 @@
-import { ExternalLinkIcon, RefreshCwIcon, SparklesIcon, ChevronLeftIcon, Columns2Icon, FoldVerticalIcon, FolderGitIcon, GitBranchIcon, ListTreeIcon, MessageSquarePlusIcon, MessageSquareTextIcon, RowsIcon, UnfoldVerticalIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, RefreshCwIcon, SparklesIcon, ChevronLeftIcon, Columns2Icon, FoldVerticalIcon, FolderGitIcon, GitBranchIcon, ListTreeIcon, MessageSquarePlusIcon, MessageSquareTextIcon, RowsIcon, UnfoldVerticalIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocation } from 'wouter'
 
 import { HostBadge } from '@/components/HostBadge'
 import { DiffStat, FileDiff, type DiffView } from '@/components/review/FileDiff'
 import { FileTree } from '@/components/review/FileTree'
+import { FullFileDialog, type FullFileTarget } from '@/components/review/FullFileDialog'
 import { CommentComposer, ReviewThreadCard } from '@/components/review/ReviewThread'
 import { SideAsks } from '@/components/review/SideAsks'
 import { api, type PrKey } from '@/api/client'
@@ -24,7 +26,7 @@ import { usePersistentState } from '@/hooks/usePersistentState'
 import { useSessionTitle } from '@/hooks/useTitles'
 import { relTime } from '@/lib/format'
 import { DEFAULT_KINDS, FILE_KINDS, fileAnchor, fileKey, fileSignature, kindCounts, orphanThreadsByKey, parsePrReviewLocation, parseReviewLocation, rangeText, repoViews, rowsToRange, selectLine, selectionCode, threadKey, type FileKind, type LineRow, type LineSelection, type Side } from '@/lib/review'
-import type { DiffRepo, PrNote, ReviewAnchor, ReviewThread, SideAsk } from '@/api/types'
+import type { DiffFile, DiffRepo, PrNote, ReviewAnchor, ReviewThread, SideAsk } from '@/api/types'
 import { prHref } from '@/lib/prs'
 import { findSession, sessionHref } from '@/lib/sessions'
 import { storage } from '@/lib/storage'
@@ -75,6 +77,8 @@ interface ReviewSource {
   hint: string
   empty: string
   headerActions?: ReactNode
+  /** a file whole, its changes marked in place (the full-file view) */
+  fullFile: (repo: DiffRepo, file: DiffFile) => Promise<DiffFile>
 }
 
 /**
@@ -91,6 +95,20 @@ export function ReviewScreen({ layout = 'screen' }: { layout?: Layout }) {
   const loc = parseReviewLocation(location)
   if (!loc) return null
   return <SessionReview key={`${loc.host}/${loc.id}`} host={loc.host} id={loc.id} layout={layout} />
+}
+
+/**
+ * A file whole, its changes marked in place: the checkout's base → tree diff with every line as
+ * context (a rename asks for its old path too).
+ */
+function fullFileOf(repo: DiffRepo, file: DiffFile, fetch: (at: { base: string; tree: string; paths: string[]; full: true }) => Promise<{ files: DiffFile[] }>): Promise<DiffFile> {
+  if (!repo.base?.sha || !repo.tree) return Promise.reject(new Error('This checkout has no base to diff against yet'))
+  const paths = file.oldPath && file.oldPath !== file.path ? [file.path, file.oldPath] : [file.path]
+  return fetch({ base: repo.base.sha, tree: repo.tree, paths, full: true }).then((r) => {
+    const f = r.files.find((x) => x.path === file.path)
+    if (!f) throw new Error('This file is no longer in the diff')
+    return f
+  })
 }
 
 function SessionReview({ host, id, layout }: { host: string; id: string; layout: Layout }) {
@@ -125,6 +143,7 @@ function SessionReview({ host, id, layout }: { host: string; id: string; layout:
       run: (summary) => review.submit(summary),
     },
     hint: 'To comment: select code with the mouse, or click a line number (shift-click for a range). The comment goes to the session with those lines.',
+    fullFile: (repo, file) => fullFileOf(repo, file, (at) => api.diffFiles(host, id, { root: repo.root, ...at })),
     empty: 'This session works in no git checkout yet. Checkouts show up here as the session edits files in them.',
   }
   return <ReviewView layout={layout} source={source} />
@@ -204,6 +223,7 @@ function PrReview({ host, pr, layout }: { host: string; pr: PrKey; layout: Layou
       run: handoff,
     },
     hint: 'Notes stay in Fleet: select code (or click a line number) to write one, post any of them to GitHub, or hand them all to a session. Ask asks Claude about the lines on the side.',
+    fullFile: (repo, file) => fullFileOf(repo, file, (at) => api.prFiles(host, pr, at)),
     empty: 'This PR changes no files.',
     headerActions: (
       <>
@@ -247,6 +267,28 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
   // Every file across checkouts, by key (root + path).
   const entries = useMemo(() => new Map(views.flatMap((v) => v.files.map((f) => [f.key, { ...f, repo: v.repo }] as const))), [views])
   const files = useMemo(() => [...entries.values()], [entries])
+  // The full-file view: one dialog for every card, opened by key.
+  const [fullTarget, setFullTarget] = useState<FullFileTarget | null>(null)
+  const fullRef = useRef({ entries, fullFile: source.fullFile })
+  useEffect(() => {
+    fullRef.current = { entries, fullFile: source.fullFile }
+  })
+  const openFull = useCallback((key: string) => {
+    const e = fullRef.current.entries.get(key)
+    if (e) setFullTarget({ fileKey: key, file: e.file })
+  }, [])
+  const loadFull = useCallback((key: string) => {
+    const e = fullRef.current.entries.get(key)
+    return e ? fullRef.current.fullFile(e.repo, e.file) : Promise.reject(new Error('This file is no longer in the diff'))
+  }, [])
+  // Checkouts whose files are folded away in the tree.
+  const [treeFolded, setTreeFolded] = useState<ReadonlySet<string>>(() => new Set())
+  const toggleTreeFolded = (root: string) =>
+    setTreeFolded((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(root)) next.add(root)
+      return next
+    })
   const signatures = useMemo(() => new Map(files.map((f) => [f.key, fileSignature(f.file)])), [files])
   const stats = useMemo(
     () => views.reduce((a, v) => ({ files: a.files + (v.repo.stats?.files ?? 0), additions: a.additions + (v.repo.stats?.additions ?? 0), deletions: a.deletions + (v.repo.stats?.deletions ?? 0) }), { files: 0, additions: 0, deletions: 0 }),
@@ -356,6 +398,19 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
   )
   // Select code with the mouse → a "Comment on lines …" button at the selection's end.
   const bodyRef = useRef<HTMLDivElement>(null)
+  // Ticking Viewed folds the card: when its top had scrolled away (the sticky header was the one
+  // clicked), land right below it, on what comes next, instead of wherever the shrink leaves you.
+  const markViewed = useCallback(
+    (key: string) => {
+      const box = bodyRef.current
+      // By dataset, not a selector: a key holds a NUL (root\u0000path), which CSS cannot match.
+      const card = box ? [...box.querySelectorAll<HTMLElement>('[data-file-key]')].find((e) => e.dataset.fileKey === key) : undefined
+      if (!box || !card || isViewed(key) || card.getBoundingClientRect().top >= box.getBoundingClientRect().top) return toggleViewed(key)
+      flushSync(() => toggleViewed(key))
+      box.scrollTop += card.getBoundingClientRect().bottom - box.getBoundingClientRect().top
+    },
+    [isViewed, toggleViewed],
+  )
   const [pick, setPick] = useState<{ sel: LineSelection; x: number; y: number } | null>(null)
   const readSelection = useCallback(() => {
     const s = window.getSelection()
@@ -576,7 +631,7 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
               viewed={isViewed(key)}
               fresh={isFresh(key)}
               onToggleCollapsed={toggleCollapsed}
-              onToggleViewed={toggleViewed}
+              onToggleViewed={markViewed}
               selection={selection?.path === key ? selection : null}
               composing={composing && selection?.path === key}
               onLine={onLine}
@@ -584,6 +639,7 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
               renderThread={renderThread}
               renderComposer={renderComposer}
               session={plainSession}
+              onFull={openFull}
             />
           ))}
         </section>
@@ -639,6 +695,8 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
     </div>
   )
 
+  const fullDialog = <FullFileDialog target={fullTarget} view={view} load={loadFull} onClose={() => setFullTarget(null)} />
+
   const dialog = (
     <Dialog open={submitOpen} onOpenChange={setSubmitOpen}>
       <DialogContent className="sm:max-w-lg">
@@ -676,6 +734,7 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
         {header}
         {body}
         {dialog}
+        {fullDialog}
       </div>
     )
   }
@@ -689,12 +748,19 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
               {views.map((v) => (
                 <div key={v.repo.root}>
                   {views.length > 1 ? (
-                    <p className="mt-2 flex items-center gap-1.5 px-2 text-xs font-semibold text-muted-foreground" title={v.repo.root}>
+                    <button
+                      type="button"
+                      aria-expanded={!treeFolded.has(v.repo.root)}
+                      title={`${treeFolded.has(v.repo.root) ? 'Show' : 'Hide'} its files · ${v.repo.root}`}
+                      onClick={() => toggleTreeFolded(v.repo.root)}
+                      className="mt-2 flex w-full min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-left text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      {treeFolded.has(v.repo.root) ? <ChevronRightIcon className="size-3.5 shrink-0" /> : <ChevronDownIcon className="size-3.5 shrink-0" />}
                       <FolderGitIcon className="size-3.5 shrink-0" />
                       <span className="truncate">{v.repo.label}</span>
-                    </p>
+                    </button>
                   ) : null}
-                  <FileTree nodes={v.tree} viewed={isViewed} fresh={isFresh} active={active} onOpen={openFile} />
+                  {views.length > 1 && treeFolded.has(v.repo.root) ? null : <FileTree nodes={v.tree} viewed={isViewed} fresh={isFresh} active={active} onOpen={openFile} />}
                 </div>
               ))}
             </aside>
@@ -708,6 +774,7 @@ function ReviewView({ layout, source }: { layout: Layout; source: ReviewSource }
         </aside>
       ) : null}
       {dialog}
+      {fullDialog}
     </div>
   )
 }

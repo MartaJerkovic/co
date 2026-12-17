@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { DiffFile, DiffHunk, ReviewThread } from '@/api/types'
 
 import { diffPlain } from './plain'
-import { parsePrReviewLocation, prReviewHref, fileKind, kindCounts, allClauses, clauseAt, placeOnClauses, diffBar, fileKey, rowsToRange, fileSignature, fileTree, orphanThreads, orphanThreadsByKey, repoViews, threadKey, parseReviewLocation, placeThreads, reviewHref, selectLine, selectionCode, splitRows, treeOrder } from './review'
+import { changeBlocks, parsePrReviewLocation, prReviewHref, fileKind, kindCounts, allClauses, clauseAt, placeOnClauses, diffBar, fileKey, rowsToRange, fileSignature, fileTree, orphanThreads, orphanThreadsByKey, repoViews, threadKey, parseReviewLocation, placeThreads, reviewHref, selectLine, selectionCode, splitRows, treeOrder } from './review'
 
 const file = (path: string, o: Partial<DiffFile> = {}): DiffFile => ({
   path,
@@ -226,5 +226,18 @@ describe('PR review locations', () => {
     expect(parsePrReviewLocation(href)).toEqual({ host: 'work station', owner: 'acme', repo: 'api.js', number: 12 })
     expect(parsePrReviewLocation('/review/laptop/abc')).toBeNull()
     expect(parsePrReviewLocation('/review/pr/h/o/r/x')).toBeNull()
+  })
+})
+
+describe('changeBlocks', () => {
+  it('groups runs of changed lines; a run with both kinds is ±', () => {
+    const l = (t: ' ' | '+' | '-') => ({ t, o: null, n: null, text: '' })
+    const f = { hunks: [hunk([l(' '), l('-'), l('+'), l(' '), l(' '), l('+'), l('+'), l(' '), l('-')])] }
+    expect(changeBlocks(f)).toEqual([
+      { start: 1, end: 2, kind: '±' },
+      { start: 5, end: 6, kind: '+' },
+      { start: 8, end: 8, kind: '-' },
+    ])
+    expect(changeBlocks({ hunks: [] })).toEqual([])
   })
 })
