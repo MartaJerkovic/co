@@ -365,14 +365,18 @@ back to a scan of the project dirs when the session's cwd changed):
   `input_tokens + cache_read_input_tokens + cache_creation_input_tokens`. Sidechain (subagent)
   entries, API-error entries, `<synthetic>` and all-zero usage are skipped. Output tokens are not
   counted (the same sum Claude Code's statusline context percentage uses); the reply is counted as
-  input on the next turn.
+  input on the next turn. A main-thread `compact_boundary` newer than that entry replaces it with
+  the compacted size, `compactMetadata.postTokens` (Claude Code's statusline shows 0 until the next
+  request).
 - **`window`** (number): `200000` or `1000000`, inferred — transcripts don't record it. 1M when the
   model id ends in `[1m]`, when the model is natively 1M in Claude Code without a suffix (every
   Fable and Mythos, Opus / Sonnet 5.5 and later), when `used` already exceeds 200k, when `settings.json` pins a `[1m]`
   model of that family, when Claude Code's `~/.claude.json` has recorded that exact model id as
   `<id>[1m]`, or when another live session on the same model id is past 200k without a suffix
   (the model is natively 1M). Otherwise 200k — so a 1M session under 200k with none of these
-  signals over-reports its percentage.
+  signals over-reports its percentage. Then capped by the auto-compact window Claude Code works
+  in — `autoCompactWindow` in `settings.json`, else `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (its `env`
+  block or the environment) — which its statusline measures against too.
 - **`pct`** (number): `round(used / window * 100)`; can exceed 100.
 - **`model`** (string \| null): `message.model` of that entry.
 

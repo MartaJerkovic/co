@@ -6,7 +6,9 @@
 //! cache_creation_input_tokens`. That is the size of the prompt the model was
 //! last sent — the same sum Claude Code's own statusline `context_window`
 //! percentage uses. Output tokens are left out: the last turn's reply becomes
-//! input on the next request, where it is counted then.
+//! input on the next request, where it is counted then. A compaction newer than
+//! that entry replaces it: its `compact_boundary` records the size of the
+//! compacted conversation (`compactMetadata.postTokens`).
 //!
 //! **Which window.** Transcripts don't record it, so it is inferred. 1M when:
 //! - the model id carries the `[1m]` suffix;
@@ -21,6 +23,10 @@
 //!
 //! 200k otherwise. A 1M session under 200k with none of these signals still
 //! reads against 200k — the one known blind spot.
+//!
+//! **Auto-compact window.** `autoCompactWindow` in `settings.json` (or the
+//! `CLAUDE_CODE_AUTO_COMPACT_WINDOW` variable) caps the window Claude Code works
+//! in, and its statusline measures against that cap; so does fleet.
 //!
 //! **Cost.** Only the tail is read (256 KiB, widened to 2 MiB and 8 MiB if no
 //! usable entry is found), and results are cached per `(path, size, mtime)`, so a
@@ -130,6 +136,8 @@ pub struct Hints {
     /// (`projects.*.lastModelUsage`), per project dir and across all of them.
     pub project_1m: HashMap<String, Vec<String>>,
     pub any_1m: Vec<String>,
+    /// The auto-compact window that caps every model's window, when one is set.
+    pub compact_window: Option<u64>,
 }
 
 impl Hints {
@@ -137,6 +145,10 @@ impl Hints {
     pub fn load(home: &Path) -> Self {
         let mut h = Hints {
             settings_1m: settings_1m_model(home),
+            compact_window: compact_window(
+                home,
+                std::env::var("CLAUDE_CODE_AUTO_COMPACT_WINDOW").ok(),
+            ),
             ..Default::default()
         };
         let state = std::env::var_os("CLAUDE_CONFIG_DIR")
@@ -174,6 +186,11 @@ impl Hints {
         }
     }
 
+    /// `window` as Claude Code uses it: no larger than the auto-compact window.
+    fn cap(&self, window: u64) -> u64 {
+        self.compact_window.map_or(window, |c| window.min(c))
+    }
+
     /// Is `model` (as it appears in a transcript) known to run with 1M here?
     fn says_1m(&self, model: &str, cwd: Option<&str>) -> bool {
         let m = model.to_lowercase();
@@ -193,10 +210,26 @@ impl Hints {
 
 static HINTS: LazyLock<Hints> = LazyLock::new(|| Hints::load(&super::discovery::claude_home()));
 
+fn settings(home: &Path) -> Option<serde_json::Value> {
+    serde_json::from_str(&std::fs::read_to_string(home.join("settings.json")).ok()?).ok()
+}
+
+/// `autoCompactWindow` from `settings.json`, else `CLAUDE_CODE_AUTO_COMPACT_WINDOW`
+/// from its `env` block or from `env_var`.
+fn compact_window(home: &Path, env_var: Option<String>) -> Option<u64> {
+    let v = settings(home).unwrap_or_default();
+    let num = |x: &serde_json::Value| {
+        x.as_u64()
+            .or_else(|| x.as_str().and_then(|s| s.trim().parse().ok()))
+    };
+    num(&v["autoCompactWindow"])
+        .or_else(|| num(&v["env"]["CLAUDE_CODE_AUTO_COMPACT_WINDOW"]))
+        .or_else(|| env_var.and_then(|s| s.trim().parse().ok()))
+        .filter(|n| *n > 0)
+}
+
 fn settings_1m_model(home: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(home.join("settings.json")).ok()?;
-    let v: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let m = v["model"].as_str()?.to_lowercase();
+    let m = settings(home)?["model"].as_str()?.to_lowercase();
     m.strip_suffix("[1m]").map(str::to_string)
 }
 
@@ -226,9 +259,15 @@ pub fn for_session(home: &Path, cwd: Option<&str>, session_id: &str) -> Option<C
 }
 
 /// A model that some session has already pushed past 200k *without* a `[1m]`
-/// suffix has a 1M window natively; lift its other sessions to 1M too, so one
-/// still under 200k isn't read against the wrong window.
+/// suffix has a 1M window natively; lift its other sessions to 1M (capped by the
+/// auto-compact window) too, so one still under 200k isn't read against the
+/// wrong window.
 pub fn apply_native_1m<'a>(contexts: impl IntoIterator<Item = &'a mut ContextUsage>) {
+    lift_native_1m(contexts, &HINTS);
+}
+
+fn lift_native_1m<'a>(contexts: impl IntoIterator<Item = &'a mut ContextUsage>, hints: &Hints) {
+    let target = hints.cap(WINDOW_1M);
     let mut all: Vec<&mut ContextUsage> = contexts.into_iter().collect();
     let native: Vec<String> = all
         .iter()
@@ -236,8 +275,8 @@ pub fn apply_native_1m<'a>(contexts: impl IntoIterator<Item = &'a mut ContextUsa
         .filter_map(|c| c.model.clone())
         .collect();
     for c in all.iter_mut() {
-        if c.window < WINDOW_1M && c.model.as_ref().is_some_and(|m| native.contains(m)) {
-            **c = ContextUsage::new(c.used, WINDOW_1M, c.model.take()).with_effort(c.effort.take());
+        if c.window < target && c.model.as_ref().is_some_and(|m| native.contains(m)) {
+            **c = ContextUsage::new(c.used, target, c.model.take()).with_effort(c.effort.take());
         }
     }
 }
@@ -279,8 +318,19 @@ fn last_usage_in(path: &Path) -> Raw {
 }
 
 /// The last main-thread assistant entry with real usage in `text`: (used, model, effort).
+/// A main-thread compaction after it sets `used` to the compacted size.
 fn last_usage(text: &str) -> Raw {
+    let mut compacted: Option<u64> = None;
     for line in text.lines().rev() {
+        if compacted.is_none() && line.contains("\"compact_boundary\"") {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(line)
+                && v["subtype"] == "compact_boundary"
+                && v["isSidechain"] != true
+            {
+                compacted = v["compactMetadata"]["postTokens"].as_u64();
+            }
+            continue;
+        }
         // Cheap pre-filter before parsing: most lines are tool results.
         if !line.contains("\"usage\"") || !line.contains("\"assistant\"") {
             continue;
@@ -304,22 +354,24 @@ fn last_usage(text: &str) -> Raw {
             continue;
         }
         let effort = v["effort"].as_str().map(str::to_string);
-        return Some((used, model, effort));
+        return Some((compacted.unwrap_or(used), model, effort));
     }
     None
 }
 
 fn window_for(model: Option<&str>, used: u64, cwd: Option<&str>, hints: &Hints) -> u64 {
     let model = model.unwrap_or("").to_lowercase();
-    if model.ends_with("[1m]")
-        || native_1m(&model)
-        || used > WINDOW_200K
-        || hints.says_1m(&model, cwd)
-    {
-        WINDOW_1M
-    } else {
-        WINDOW_200K
-    }
+    hints.cap(
+        if model.ends_with("[1m]")
+            || native_1m(&model)
+            || used > WINDOW_200K
+            || hints.says_1m(&model, cwd)
+        {
+            WINDOW_1M
+        } else {
+            WINDOW_200K
+        },
+    )
 }
 
 /// Models that run with 1M in Claude Code without a `[1m]` suffix: every Fable
@@ -460,6 +512,89 @@ mod tests {
         state.add_state("not json");
     }
 
+    fn compact(post: u64, side: bool) -> String {
+        serde_json::json!({
+            "type": "system",
+            "subtype": "compact_boundary",
+            "isSidechain": side,
+            "compactMetadata": {"trigger": "auto", "preTokens": 264_753, "postTokens": post}
+        })
+        .to_string()
+    }
+
+    #[test]
+    fn a_compaction_after_the_last_turn_counts_its_compacted_size() {
+        let d = tempfile::tempdir().unwrap();
+        let before = assistant(5, 260_000, 0, "claude-sonnet-5-5", false);
+        let p = write(
+            d.path(),
+            &[before.clone(), compact(20_238, false), user("next")],
+        );
+        let c = from_transcript(&p, None, &Hints::default()).unwrap();
+        assert_eq!(
+            (c.used, c.model.as_deref()),
+            (20_238, Some("claude-sonnet-5-5"))
+        );
+        // A subagent's compaction, or one older than the last turn, changes nothing.
+        let p = write(d.path(), &[before.clone(), compact(20_238, true)]);
+        assert_eq!(
+            from_transcript(&p, None, &Hints::default()).unwrap().used,
+            260_005
+        );
+        let after = assistant(5, 30_000, 0, "claude-sonnet-5-5", false);
+        let p = write(d.path(), &[before, compact(20_238, false), after]);
+        assert_eq!(
+            from_transcript(&p, None, &Hints::default()).unwrap().used,
+            30_005
+        );
+    }
+
+    #[test]
+    fn the_auto_compact_window_caps_the_window() {
+        let capped = Hints {
+            compact_window: Some(400_000),
+            ..Default::default()
+        };
+        assert_eq!(
+            window_for(Some("claude-opus-5-5"), 10, None, &capped),
+            400_000
+        );
+        assert_eq!(
+            window_for(Some("claude-opus-4-5"), 10, None, &capped),
+            WINDOW_200K
+        );
+        let c = ContextUsage::new(341_623, capped.cap(WINDOW_1M), None);
+        assert_eq!(c.pct, 85);
+        let mut rows = [
+            ContextUsage::new(300_000, 400_000, Some("claude-x".into())),
+            ContextUsage::new(100_000, WINDOW_200K, Some("claude-x".into())),
+        ];
+        lift_native_1m(rows.iter_mut(), &capped);
+        assert_eq!(
+            (rows[0].window, rows[1].window, rows[1].pct),
+            (400_000, 400_000, 25)
+        );
+
+        let d = tempfile::tempdir().unwrap();
+        let read = |json: &str, env: Option<&str>| {
+            std::fs::write(d.path().join("settings.json"), json).unwrap();
+            compact_window(d.path(), env.map(str::to_string))
+        };
+        assert_eq!(
+            read(r#"{"autoCompactWindow":400000}"#, Some("300000")),
+            Some(400_000)
+        );
+        assert_eq!(
+            read(
+                r#"{"env":{"CLAUDE_CODE_AUTO_COMPACT_WINDOW":"500000"}}"#,
+                None
+            ),
+            Some(500_000)
+        );
+        assert_eq!(read("{}", Some("300000")), Some(300_000));
+        assert_eq!(read("{}", None), None);
+    }
+
     #[test]
     fn a_model_seen_past_200k_is_natively_1m_everywhere() {
         let mut rows = [
@@ -467,7 +602,7 @@ mod tests {
             ContextUsage::new(100_000, WINDOW_200K, Some("claude-x".into())),
             ContextUsage::new(100_000, WINDOW_200K, Some("claude-y".into())),
         ];
-        apply_native_1m(rows.iter_mut());
+        lift_native_1m(rows.iter_mut(), &Hints::default());
         assert_eq!((rows[1].window, rows[1].pct), (WINDOW_1M, 10));
         assert_eq!(rows[1].model.as_deref(), Some("claude-x"));
         assert_eq!((rows[2].window, rows[2].pct), (WINDOW_200K, 50));
