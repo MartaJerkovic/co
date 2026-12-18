@@ -6,7 +6,6 @@ import { Link } from 'wouter'
 import { api, sessionErrorMessage } from '@/api/client'
 
 import type { Session } from '@/api/types'
-import { ContextMeter } from '@/components/ContextMeter'
 import { EditableTitle } from '@/components/EditableTitle'
 import { GhIdentityChip } from '@/components/GhIdentityChip'
 import { BackgroundChip } from '@/components/BackgroundWork'
@@ -25,9 +24,6 @@ import { sessionHref, statusLabel, statusMeta } from '@/lib/sessions'
 import { sessionKey } from '@/lib/shortcuts'
 import { echoesTitle, sessionTitle } from '@/lib/title'
 import { cn } from '@/lib/utils'
-
-/** Context used (%) from which the row shows its meter: only when it is running low. */
-const LOW_CONTEXT_PCT = 70
 
 const chip = 'inline-flex h-4.5 shrink-0 items-center rounded-[5px] border px-1 text-[0.6875rem] whitespace-nowrap'
 
@@ -100,7 +96,6 @@ export function SessionRow({ session: s, now, selected, cursor, inStack, turn, c
           {multiHost ? <HostBadge host={s.host} /> : null}
           <span className="relative flex shrink-0 items-center">
             <span className={cn('flex items-center gap-2 text-xs tabular-nums transition-opacity group-hover/row:opacity-0 group-has-[[data-close]:focus-visible]/row:opacity-0', selected ? 'text-foreground/80' : 'text-muted-foreground')}>
-              {(s.context?.pct ?? 0) >= LOW_CONTEXT_PCT ? <ContextMeter context={s.context} /> : null}
               {relTime(s.updated_at, now)}
               {waiting || meta.key !== 'idle' ? <StatusDot status={waiting ? 'waiting' : s.status} title={turn ? 'Your turn' : statusLabel(s)} className="size-2" /> : null}
             </span>
@@ -139,7 +134,6 @@ export function SessionRow({ session: s, now, selected, cursor, inStack, turn, c
       <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[0.6875rem] text-dimmer">
         {chips}
         <span className="ml-auto flex shrink-0 items-center gap-2">
-          {(s.context?.pct ?? 0) >= LOW_CONTEXT_PCT ? <ContextMeter context={s.context} /> : null}
           <span className="tabular-nums">{relTime(s.updated_at, now)}</span>
         </span>
       </div>

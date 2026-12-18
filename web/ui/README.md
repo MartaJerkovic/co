@@ -516,7 +516,7 @@ session in the pane), so a link opens the same session on either layout.
   state with key hints and the sessions that need you.
 - **Board** (⌘B, the toggle in the sidebar / board header, or ⌘K): the Kanban replaces the
   sidebar — full width, one column per group (label, status dots, count, description), cards
-  with status, name, host, subtitle, status / `waiting_for`, context meter and age. Clicking a
+  with status, name, host, subtitle, status / `waiting_for` and age. Clicking a
   card (or ↑/↓ + Enter, walking the columns left to right) opens the session as a non-modal
   flyout over the board's right edge (`#/s/<host>/<id>`, same route as the list): the board keeps
   its width and layout, stays scrollable (the last columns scroll out from under the flyout) and
