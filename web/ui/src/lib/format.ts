@@ -90,7 +90,12 @@ export function modelLabel(id: string | null | undefined): string {
   return `${family} ${m[2]}${m[3] ? `.${m[3]}` : ''}${oneM ? ' 1M' : ''}`
 }
 
+/** Context left (%), as Claude Code's statusline shows it. */
+export function ctxLeft(c: ContextUsage): number {
+  return Math.max(0, 100 - Math.round(c.pct))
+}
+
 export function ctxSummary(c: ContextUsage | null | undefined): string {
   if (!c || !Number.isFinite(c.used) || !Number.isFinite(c.window)) return ''
-  return `${fmtTokens(c.used)} / ${fmtTokens(c.window)} · ${Math.round(c.pct)}%`
+  return `${ctxLeft(c)}% left · ${fmtTokens(c.used)} of ${fmtTokens(c.window)} used`
 }

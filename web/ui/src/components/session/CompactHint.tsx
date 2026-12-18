@@ -1,7 +1,7 @@
 import { ShrinkIcon } from 'lucide-react'
 
 import type { ContextUsage } from '@/api/types'
-import { ctxLevel } from '@/lib/format'
+import { ctxLeft, ctxLevel } from '@/lib/format'
 import { CTX_TEXT } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 
@@ -18,7 +18,7 @@ export function CompactHint({ context: c, onCompact, inline = false }: { context
       <button
         type="button"
         onClick={onCompact}
-        title={pct === null ? 'Send /compact to summarise the conversation' : `${100 - pct}% context left — send /compact to summarise the conversation`}
+        title={c && pct !== null ? `${ctxLeft(c)}% context left — send /compact to summarise the conversation` : 'Send /compact to summarise the conversation'}
         className="inline-flex h-5 shrink-0 items-center gap-1 rounded-md px-1 text-[0.6875rem] text-dimmer transition-colors hover:bg-calm/14 hover:text-foreground"
       >
         <ShrinkIcon className="size-3" />
@@ -26,17 +26,17 @@ export function CompactHint({ context: c, onCompact, inline = false }: { context
       </button>
     )
   }
-  if (pct === null || pct < COMPACT_HINT_PCT) return null
+  if (!c || pct === null || pct < COMPACT_HINT_PCT) return null
   return (
     <button
       type="button"
       onClick={onCompact}
-      title={`Context ${pct}% full — send /compact to summarise the conversation`}
+      title={`${ctxLeft(c)}% context left — send /compact to summarise the conversation`}
       className="absolute bottom-3 left-3 z-10 flex h-10 items-center gap-1.5 rounded-full border bg-popover/95 px-3.5 text-[0.8125rem] font-medium text-foreground shadow-lg backdrop-blur-sm transition-colors hover:bg-accent"
     >
       <ShrinkIcon className="size-4" />
       Compact
-      <span className={cn('tabular-nums', CTX_TEXT[ctxLevel(pct)])}>{pct}%</span>
+      <span className={cn('tabular-nums', CTX_TEXT[ctxLevel(pct)])}>{ctxLeft(c)}% left</span>
     </button>
   )
 }

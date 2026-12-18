@@ -133,14 +133,14 @@ pub fn status_words(status: &str) -> (&'static str, &str) {
     }
 }
 
-/// The CTX column: `ctx 62%` padded to 8, dim under 60%, yellow to 85%, red past
-/// it; blank when the session's usage is unknown.
+/// The CTX column: the context left, `38% left` padded to 9, dim while under 60%
+/// is used, yellow to 85%, red past it; blank when the session's usage is unknown.
 pub fn ctx_cell(s: &Session) -> ColoredString {
     use crate::core::context::{Level, level};
     let Some(c) = &s.context else {
-        return column("", 8).normal();
+        return column("", 9).normal();
     };
-    let text = column(&format!("ctx {}%", c.pct.min(999)), 8);
+    let text = column(&format!("{}% left", c.left()), 9);
     match level(c.pct) {
         Level::Low => text.dimmed(),
         Level::Warn => text.yellow(),
@@ -268,7 +268,7 @@ mod tests {
         s.context = Some(crate::core::context::ContextUsage::new(
             90_000, 200_000, None,
         ));
-        assert!(plain_table(std::slice::from_ref(&s)).contains("ctx 45%"));
+        assert!(plain_table(std::slice::from_ref(&s)).contains("55% left"));
     }
 
     #[test]

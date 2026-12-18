@@ -1,5 +1,5 @@
 import type { ContextUsage } from '@/api/types'
-import { ctxLevel, ctxSummary } from '@/lib/format'
+import { ctxLeft, ctxLevel, ctxSummary } from '@/lib/format'
 import { CTX_FILL, CTX_TEXT } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 
@@ -8,8 +8,8 @@ export function ContextMeter({ context: c, className }: { context?: ContextUsage
   if (!c || !Number.isFinite(c.pct)) return null
   const pct = Math.max(0, Math.round(c.pct))
   const level = ctxLevel(pct)
-  const left = Math.max(0, 100 - pct)
-  const title = [`${left}% context left (${ctxSummary(c)} used)`, c.model].filter(Boolean).join(' · ')
+  const left = ctxLeft(c)
+  const title = [`Context ${ctxSummary(c)}`, c.model].filter(Boolean).join(' · ')
   return (
     <span
       className={cn('inline-flex shrink-0 items-center gap-1 tabular-nums', CTX_TEXT[level], className)}

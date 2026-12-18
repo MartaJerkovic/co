@@ -87,7 +87,7 @@ describe('context usage', () => {
     expect(fmtTokens(1_250_000)).toBe('1.3M')
   })
   test('summary', () => {
-    expect(ctxSummary({ used: 124_000, window: 200_000, pct: 62, model: 'claude-x' })).toBe('124k / 200k · 62%')
+    expect(ctxSummary({ used: 124_000, window: 200_000, pct: 62, model: 'claude-x' })).toBe('38% left · 124k of 200k used')
     expect(ctxSummary(null)).toBe('')
     expect(ctxSummary(undefined)).toBe('')
   })

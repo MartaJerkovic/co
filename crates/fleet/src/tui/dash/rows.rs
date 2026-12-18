@@ -64,11 +64,11 @@ fn indent(p: &Plan) -> usize {
     if p.gutter { 5 } else { 4 }
 }
 
-/// Width of the context cell — `ctx 100%`.
-const CTX_CELL: usize = 8;
+/// Width of the context cell — `100% left`.
+const CTX_CELL: usize = 9;
 
-/// `ctx 62%`, coloured by how full the window is; blank when unknown so the
-/// column still lines up.
+/// The context left, `38% left`, coloured by how full the window is; blank when
+/// unknown so the column still lines up.
 fn ctx_text(s: &Session) -> (String, Style) {
     match &s.context {
         Some(c) => {
@@ -77,7 +77,7 @@ fn ctx_text(s: &Session) -> (String, Style) {
                 crate::core::context::Level::Warn => Style::default().fg(Color::Indexed(214)),
                 crate::core::context::Level::Hot => Style::default().fg(Color::Red),
             };
-            (format!("ctx {}%", c.pct.min(999)), style)
+            (format!("{}% left", c.left()), style)
         }
         None => (String::new(), dim_style()),
     }
@@ -786,13 +786,13 @@ mod tests {
         for (w, h) in [(170u16, 40u16), (100, 30), (80, 24)] {
             let p = plan(w, h, 1, 12, None);
             let out = drawn(&s, &p, 0, false);
-            assert!(out[0].contains("ctx 62%"), "{w}x{h} {out:?}");
+            assert!(out[0].contains("38% left"), "{w}x{h} {out:?}");
             assert!(out[0].contains("working"), "{w}x{h} {out:?}");
         }
         // Compact one-line mode keeps it too.
         let p = plan(170, 40, 1, 12, Some(false));
         assert_eq!(p.lines, 1);
-        assert!(drawn(&s, &p, 0, false).join("").contains("ctx 62%"));
+        assert!(drawn(&s, &p, 0, false).join("").contains("38% left"));
         // Every size still fits the pane with the extra cell.
         for (w, h) in SIZES {
             let p = plan(w, h, 1, 46, None);

@@ -79,6 +79,11 @@ impl ContextUsage {
         }
     }
 
+    /// Share of the window still free, as Claude Code's statusline shows it (0 once full).
+    pub fn left(&self) -> u32 {
+        100 - self.pct.min(100)
+    }
+
     pub fn with_effort(mut self, effort: Option<String>) -> Self {
         self.effort = effort;
         self
