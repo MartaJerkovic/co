@@ -275,7 +275,7 @@ export function SessionScreen({
   const chatBusy = !!chat && chatStatus === 'busy'
   const chatWaiting = chatStatus === 'waiting'
   // The servers a session in a previews space started, offered as Preview links in the header.
-  const previews = usePreviews(host, id, session?.cwd)
+  const { previews, dismiss: dismissPreview } = usePreviews(host, id, session?.cwd)
   const refreshScreen = usePoller(pollScreen, chatBusy || chatWaiting ? WORKING_POLL_MS : SUGGESTION_POLL_MS, { enabled: chatIdle || chatBusy || chatWaiting })
 
   useEffect(() => {
@@ -656,12 +656,24 @@ export function SessionScreen({
             </div>
           </div>
           {previews.map((p) => (
-            <Button key={p.port} asChild variant="ghost" size="sm" className="h-9 shrink-0 gap-1.5 rounded-xl px-2.5 text-muted-foreground">
-              <a href={p.url} target="_blank" rel="noopener noreferrer" title={`Open ${p.url} (${p.command})`}>
-                <GlobeIcon className="size-4" />
-                Preview{previews.length > 1 ? ` :${p.port}` : ''}
-              </a>
-            </Button>
+            <span key={p.port} className="flex shrink-0 items-center">
+              <Button asChild variant="ghost" size="sm" className="h-9 gap-1.5 rounded-xl rounded-r-none pr-1 pl-2.5 text-muted-foreground">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" title={`Open ${p.url} (${p.command})`}>
+                  <GlobeIcon className="size-4" />
+                  Preview{previews.length > 1 ? ` :${p.port}` : ''}
+                </a>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Hide preview :${p.port}`}
+                title={`Hide :${p.port} until it stops listening`}
+                onClick={() => dismissPreview(p.port)}
+                className="size-9 rounded-xl rounded-l-none text-dimmer"
+              >
+                <XIcon className="size-3.5" />
+              </Button>
+            </span>
           ))}
           {session?.cwd && !embedded ? (
             <Button
